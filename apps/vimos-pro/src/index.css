@@ -1,0 +1,93 @@
+@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400..800&family=Bricolage+Grotesque:opsz,wght@12..96,500..800&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Auto-restored theme variables */
+    --sidebar-background: 0 0% 98%;
+    --sidebar-foreground: 240 5.3% 26.1%;
+    --sidebar-primary: 240 5.9% 10%;
+    --sidebar-primary-foreground: 0 0% 98%;
+    --sidebar-accent: 240 4.8% 95.9%;
+    --sidebar-accent-foreground: 240 5.9% 10%;
+    --sidebar-border: 220 13% 91%;
+    --sidebar-ring: 217.2 91.2% 59.8%;
+    --shadow-x: 0px;
+    --shadow-y: 1px;
+    --shadow-blur: 2px;
+    --shadow-spread: 0px;
+    --shadow-opacity: 0.05;
+    --shadow-color: #000000;
+    --shadow-rgb: 0 0 0;
+    --shadow-2xs: var(--shadow-x) var(--shadow-y) var(--shadow-blur) var(--shadow-spread) rgb(var(--shadow-rgb) / calc(var(--shadow-opacity) * 0.5));
+    --shadow-xs: var(--shadow-x) var(--shadow-y) var(--shadow-blur) var(--shadow-spread) rgb(var(--shadow-rgb) / calc(var(--shadow-opacity) * 0.5));
+    --shadow-2xl: var(--shadow-x) var(--shadow-y) var(--shadow-blur) var(--shadow-spread) rgb(var(--shadow-rgb) / calc(var(--shadow-opacity) * 2.5));
+
+    --background: 228 45% 97%;
+    --foreground: 230 47% 12%;
+    --muted: 228 35% 93%;
+    --muted-foreground: 228 18% 42%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 230 47% 12%;
+    --border: 228 30% 88%;
+    --input: 228 30% 88%;
+    --card: 0 0% 100%;
+    --card-foreground: 230 47% 12%;
+    --primary: 232 58% 48%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 40 100% 64%;
+    --secondary-foreground: 230 47% 10%;
+    --accent: 40 100% 94%;
+    --accent-foreground: 35 80% 28%;
+    --destructive: 0 72% 50%;
+    --destructive-foreground: 0 0% 100%;
+    --ring: 232 58% 48%;
+    --radius: 1.25rem;
+    --chart-1: 232 58% 48%;
+    --chart-2: 40 100% 60%;
+    --chart-3: 160 60% 42%;
+    --chart-4: 280 50% 60%;
+    --chart-5: 10 80% 60%;
+    --font-sans: 'Vazirmatn', 'Bricolage Grotesque', system-ui, sans-serif;
+    --font-mono: 'Bricolage Grotesque', monospace;
+    --shadow-sm: 0 1px 2px rgb(20 27 56 / 0.06);
+    --shadow: 0 4px 14px rgb(20 27 56 / 0.08);
+    --shadow-md: 0 8px 24px rgb(20 27 56 / 0.1);
+    --shadow-lg: 0 16px 40px rgb(20 27 56 / 0.14);
+    --shadow-xl: 0 24px 60px rgb(20 27 56 / 0.18);
+  }
+  .dark {
+    --background: 230 50% 7%;
+    --foreground: 228 60% 94%;
+    --muted: 230 40% 14%;
+    --muted-foreground: 228 25% 68%;
+    --popover: 230 45% 11%;
+    --popover-foreground: 228 60% 94%;
+    --border: 230 30% 20%;
+    --input: 230 30% 20%;
+    --card: 230 45% 11%;
+    --card-foreground: 228 60% 94%;
+    --primary: 40 100% 64%;
+    --primary-foreground: 230 50% 8%;
+    --secondary: 232 58% 55%;
+    --secondary-foreground: 0 0% 100%;
+    --accent: 230 40% 18%;
+    --accent-foreground: 40 100% 70%;
+    --destructive: 0 84% 67%;
+    --destructive-foreground: 0 63% 10%;
+    --ring: 40 100% 64%;
+  }
+  * { @apply border-border; }
+  body { @apply bg-background text-foreground font-sans antialiased; -webkit-tap-highlight-color: transparent; }
+  .num { font-family: 'Bricolage Grotesque', 'Vazirmatn', sans-serif; }
+}
+
+@layer utilities {
+  .glass { background: hsl(var(--card) / 0.7); backdrop-filter: blur(20px) saturate(180%); -webkit-backdrop-filter: blur(20px) saturate(180%); }
+  .hero-grad { background: radial-gradient(90% 80% at 90% 0%, hsl(40 100% 64% / 0.45), transparent 60%), linear-gradient(150deg, hsl(232 58% 48%), hsl(230 50% 14%)); }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { scrollbar-width: none; }
+}
