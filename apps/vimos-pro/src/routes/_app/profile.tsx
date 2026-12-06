@@ -1,151 +1,184 @@
-import { createFileRoute } from '@tanstack/react-router';
-import { motion } from 'framer-motion';
-import { ArrowDownCircle, ArrowUpCircle, Check, FileUp, GraduationCap, LogOut, MapPin, Moon, ShieldCheck } from 'lucide-react';
+import { createFileRoute, useNavigate } from '@tanstack/react-router';
+import { Check, ChevronLeft, FileUp, GraduationCap, Languages, LifeBuoy, LogOut, Mail, MapPin, Megaphone, Moon, Pencil, Phone, ShieldCheck, Tags, Wallet } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
-import { useNavigate } from '@tanstack/react-router';
+import { z } from 'zod';
 import { Button } from '@project/components/ui/button';
 import { Input } from '@project/components/ui/input';
+import { Label } from '@project/components/ui/label';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@project/components/ui/sheet';
 import { Switch } from '@project/components/ui/switch';
-import { Card, Item, Page, Pill, Progress, Stagger, TopBar } from '../../components/ui-kit';
-import { DOCS, eur, fa, MODULES, uid, useStore, verifyPct } from '../../lib/store';
+import { Card, Item, Page, Pill, Progress, RowLink, Stagger, TopBar } from '../../components/ui-kit';
+import { DOC_INFO, DOCS, eur, fa, useStore, verifyPct } from '../../lib/store';
+import { LANGS, useT } from '../../lib/i18n';
 import { cn } from '@project/components/lib/utils';
 
-export const Route = createFileRoute('/_app/profile')({ head: () => ({ meta: [{ title: 'پروفایل · Vimos Pro' }] }), component: Profile });
+export const Route = createFileRoute('/_app/profile')({ component: Profile });
 
 const DS = [['ناموجود', 'bad'], ['در بررسی', 'warn'], ['تأیید شد', 'ok']] as const;
 
-function Wallet() {
+const schema = z.object({
+  firstName: z.string().trim().min(2, { error: 'نام کوتاه است' }),
+  lastName: z.string().trim().min(2, { error: 'نام خانوادگی کوتاه است' }),
+  email: z.email({ error: 'ایمیل معتبر نیست' }),
+  phone: z.string().regex(/^\+?[\d\s]{8,16}$/, { error: 'شماره معتبر نیست' }),
+});
+type F = z.infer<typeof schema>;
+
+function AccountSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (v: boolean) => void }) {
   const { s, set } = useStore();
-  const [open, setOpen] = useState(false);
-  const [amt, setAmt] = useState('');
-  const [err, setErr] = useState('');
-  const withdraw = () => {
-    const a = Number(amt.replace(/[۰-۹]/g, d => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d))));
-    if (!(a > 0)) return setErr('مبلغ را وارد کنید');
-    if (a > s.balance) return setErr('موجودی کافی نیست');
-    set(x => ({ ...x, balance: x.balance - a, txs: [{ id: uid(), label: 'برداشت', amount: -a, date: 'امروز' }, ...x.txs] }));
-    setOpen(false); setAmt(''); setErr('');
-    toast.success('درخواست برداشت ثبت شد');
+  const t = useT();
+  const [f, setF] = useState<F>({ firstName: s.firstName, lastName: s.lastName, email: s.email, phone: s.phone });
+  const [err, setErr] = useState<Partial<Record<keyof F, string>>>({});
+  useEffect(() => { if (open) { setF({ firstName: s.firstName, lastName: s.lastName, email: s.email, phone: s.phone }); setErr({}); } }, [open]); // eslint-disable-line
+  const save = () => {
+    const r = schema.safeParse(f);
+    if (!r.success) return setErr(Object.fromEntries(r.error.issues.map(i => [i.path[0], i.message])));
+    set(x => ({ ...x, ...r.data, name: `${r.data.firstName} ${r.data.lastName}` }));
+    onOpenChange(false);
+    toast.success(t('تغییرات ذخیره شد'));
   };
+  const fields: [keyof F, string, string][] = [['firstName', 'نام', 'text'], ['lastName', 'نام خانوادگی', 'text'], ['email', 'ایمیل', 'email'], ['phone', 'شماره تلفن', 'tel']];
   return (
-    <div id="wallet">
-      <div className="hero-grad rounded-[28px] p-5 text-white shadow-xl">
-        <p className="text-sm text-white/70">موجودی کیف پول</p>
-        <p className="num mt-1 text-4xl font-extrabold">{eur(s.balance)}</p>
-        <Button onClick={() => setOpen(true)} className="mt-4 rounded-full bg-secondary font-bold text-secondary-foreground hover:bg-secondary/90">برداشت</Button>
-      </div>
-      <div className="mt-3 grid gap-2">
-        {s.txs.slice(0, 4).map(t => (
-          <div key={t.id} className="flex items-center gap-3 rounded-2xl border bg-card p-3">
-            {t.amount > 0 ? <ArrowDownCircle className="size-5 text-emerald-500" /> : <ArrowUpCircle className="size-5 text-muted-foreground" />}
-            <div className="flex-1"><b className="text-sm">{t.label}</b><p className="text-xs text-muted-foreground">{t.date}</p></div>
-            <b className={cn('num text-sm', t.amount > 0 && 'text-emerald-600')}>{t.amount > 0 ? '+' : '−'}{eur(Math.abs(t.amount))}</b>
-          </div>
-        ))}
-      </div>
-      <Sheet open={open} onOpenChange={setOpen}>
-        <SheetContent side="bottom" className="mx-auto max-w-md rounded-t-[28px]" dir="rtl">
-          <SheetHeader><SheetTitle>برداشت از کیف پول</SheetTitle></SheetHeader>
-          <div className="mt-4 grid gap-3">
-            <Input inputMode="numeric" value={amt} onChange={e => setAmt(e.target.value)} placeholder="مبلغ (€)" className="h-12 rounded-2xl" />
-            <p className="text-sm text-muted-foreground">موجودی: {eur(s.balance)}</p>
-            {err && <p className="text-sm text-destructive">{err}</p>}
-            <Button onClick={withdraw} className="h-12 rounded-full font-bold">تأیید برداشت</Button>
-          </div>
-        </SheetContent>
-      </Sheet>
-    </div>
+    <Sheet open={open} onOpenChange={onOpenChange}>
+      <SheetContent side="bottom" className="mx-auto max-w-md rounded-t-[28px]">
+        <SheetHeader><SheetTitle>{t('ویرایش حساب')}</SheetTitle></SheetHeader>
+        <div className="mt-4 grid gap-3">
+          {fields.map(([k, l, type]) => (
+            <div key={k} className="grid gap-1.5">
+              <Label htmlFor={k}>{t(l)}</Label>
+              <Input id={k} type={type} dir={type === 'text' ? undefined : 'ltr'} value={f[k]} onChange={e => setF({ ...f, [k]: e.target.value })} aria-invalid={!!err[k]} className="h-12 rounded-2xl" />
+              {err[k] && <p className="text-xs text-destructive">{err[k]}</p>}
+            </div>
+          ))}
+          <Button onClick={save} className="mt-2 h-12 rounded-full font-bold">{t('ذخیره')}</Button>
+        </div>
+      </SheetContent>
+    </Sheet>
+  );
+}
+
+function DocSheet({ i, onClose }: { i: number | null; onClose: () => void }) {
+  const { s, set } = useStore();
+  const t = useT();
+  const info = i === null ? null : DOC_INFO[i];
+  return (
+    <Sheet open={i !== null} onOpenChange={v => !v && onClose()}>
+      <SheetContent side="bottom" className="mx-auto max-w-md rounded-t-[28px]">
+        {i !== null && info && (
+          <>
+            <SheetHeader><SheetTitle className="flex items-center gap-2">{DOCS[i]} <Pill tone={DS[s.docs[i]][1]}>{t(DS[s.docs[i]][0])}</Pill></SheetTitle></SheetHeader>
+            <div className="mt-4 grid gap-4 text-sm">
+              <div><b>{t('چرا لازم است؟')}</b><p className="mt-1 text-muted-foreground">{info.why}</p></div>
+              <div>
+                <b>{t('چه چیزی قبول است')}</b>
+                <ul className="mt-2 grid gap-2">{info.how.map(h => <li key={h} className="flex gap-2"><Check className="size-4 shrink-0 text-emerald-500" />{h}</li>)}</ul>
+              </div>
+              {s.docs[i] === 0 ? (
+                <label className="flex h-12 cursor-pointer items-center justify-center gap-2 rounded-full bg-primary font-bold text-primary-foreground">
+                  <FileUp className="size-4" /> {t('ارسال فایل')}
+                  <input type="file" className="sr-only" accept="image/*,.pdf" onChange={e => { if (e.target.files?.[0]) { set(x => ({ ...x, docs: x.docs.map((v, j) => (j === i ? 1 : v)) })); toast(t('سند ارسال شد · در حال بررسی')); onClose(); } }} />
+                </label>
+              ) : (
+                <p className="rounded-2xl bg-muted p-3">{t(s.docs[i] === 2 ? 'این مدرک تأیید شده است.' : 'مدرک در حال بررسی توسط تیم است (معمولاً ۲۴ ساعت).')}</p>
+              )}
+            </div>
+          </>
+        )}
+      </SheetContent>
+    </Sheet>
   );
 }
 
 function Verify() {
   const { s, set } = useStore();
+  const t = useT();
+  const [open, setOpen] = useState<number | null>(null);
   const pct = verifyPct(s);
   return (
-    <Card className="scroll-mt-20">
-      <div className="mb-3 flex items-center gap-3"><ShieldCheck className="size-5 text-primary" /><b className="flex-1">بررسی مدارک</b><span className="num font-bold text-primary">{fa(pct)}٪</span></div>
-      <Progress value={pct} />
-      <div className="mt-3 grid gap-2">
-        {DOCS.map((d, i) => (
-          <div key={d} className="flex items-center gap-3 rounded-2xl bg-muted/50 p-2.5">
-            <span className="flex-1 text-sm font-medium">{d}</span>
-            <Pill tone={DS[s.docs[i]][1]}>{DS[s.docs[i]][0]}</Pill>
-            {s.docs[i] === 0 && (
-              <label className="grid size-9 cursor-pointer place-items-center rounded-full bg-primary text-primary-foreground" aria-label={`ارسال ${d}`}>
-                <FileUp className="size-4" />
-                <input type="file" className="sr-only" accept="image/*,.pdf" onChange={e => { if (e.target.files?.[0]) { set(x => ({ ...x, docs: x.docs.map((v, j) => (j === i ? 1 : v)) })); toast('سند ارسال شد · در حال بررسی'); } }} />
-              </label>
-            )}
-          </div>
-        ))}
-      </div>
-      <button className="mt-3 text-sm font-semibold text-primary" onClick={() => set(x => ({ ...x, docs: x.docs.map(v => (v === 1 ? 2 : v)) }))}>شبیه‌سازی تأیید مشاور</button>
-    </Card>
-  );
-}
-
-function Academy() {
-  const { s, set } = useStore();
-  const n = s.modules.filter(Boolean).length;
-  return (
-    <Card>
-      <div className="mb-3 flex items-center gap-3"><GraduationCap className="size-5 text-primary" /><b className="flex-1">آکادمی Vimos</b><span className="text-sm text-muted-foreground">{fa(n)} از ۴</span></div>
-      <Progress value={n * 25} />
-      <div className="mt-3 grid gap-2">
-        {MODULES.map((m, i) => (
-          <button key={m.t} onClick={() => { set(x => ({ ...x, modules: x.modules.map((v, j) => (j === i ? !v : v)) })); if (!s.modules[i]) toast.success('ماژول انجام شد'); }} className="flex items-center gap-3 rounded-2xl bg-muted/50 p-2.5 text-start">
-            <motion.span animate={{ scale: s.modules[i] ? [1, 1.3, 1] : 1 }} className={cn('grid size-7 place-items-center rounded-full border-2', s.modules[i] ? 'border-primary bg-primary text-primary-foreground' : 'border-muted-foreground/40')}>
-              {s.modules[i] && <Check className="size-4" />}
-            </motion.span>
-            <span className="flex-1 text-sm font-medium">{m.t}</span>
-            <span className="text-xs text-muted-foreground">{m.d}</span>
-          </button>
-        ))}
-      </div>
-    </Card>
+    <div id="verify" className="scroll-mt-20">
+      <Card>
+        <div className="mb-3 flex items-center gap-3"><ShieldCheck className="size-5 text-primary" /><b className="flex-1">{t('بررسی مدارک')}</b><span className="num font-bold text-primary">{fa(pct)}٪</span></div>
+        <Progress value={pct} />
+        <div className="mt-3 grid gap-2">
+          {DOCS.map((d, i) => (
+            <button key={d} onClick={() => setOpen(i)} className="flex items-center gap-3 rounded-2xl bg-muted/50 p-3 text-start transition active:scale-[0.98]">
+              <span className="flex-1 text-sm font-medium">{d}</span>
+              <Pill tone={DS[s.docs[i]][1]}>{t(DS[s.docs[i]][0])}</Pill>
+              <ChevronLeft className="size-4 text-muted-foreground ltr:rotate-180" />
+            </button>
+          ))}
+        </div>
+        <button className="mt-3 text-sm font-semibold text-primary" onClick={() => set(x => ({ ...x, docs: x.docs.map(v => (v === 1 ? 2 : v)) }))}>{t('شبیه‌سازی تأیید مشاور')}</button>
+      </Card>
+      <DocSheet i={open} onClose={() => setOpen(null)} />
+    </div>
   );
 }
 
 function Profile() {
   const { s, set } = useStore();
+  const t = useT();
   const nav = useNavigate();
-  const [dark, setDark] = useState(false);
+  const [edit, setEdit] = useState(false);
+  const [dark, setDark] = useState(() => document.documentElement.classList.contains('dark'));
   useEffect(() => { document.documentElement.classList.toggle('dark', dark); }, [dark]);
   return (
     <Page>
       <TopBar title="پروفایل" />
       <Stagger className="grid gap-4">
         <Item>
-          <Card className="flex items-center gap-4">
-            <span className="grid size-16 place-items-center rounded-full bg-gradient-to-br from-primary to-secondary text-2xl font-bold text-white">{s.name[0]}</span>
-            <div className="flex-1">
-              <Input value={s.name} onChange={e => set(x => ({ ...x, name: e.target.value }))} aria-label="نام" className="h-10 rounded-xl border-transparent px-1 text-lg font-bold focus-visible:border-input" />
-              <p className="text-xs text-muted-foreground">{verifyPct(s) === 100 ? 'پروفایل تأییدشده' : 'بررسی در جریان است'}</p>
+          <Card>
+            <div className="flex items-center gap-4">
+              <span className="grid size-16 place-items-center rounded-full bg-gradient-to-br from-primary to-secondary text-2xl font-bold text-white">{s.firstName[0]}</span>
+              <div className="min-w-0 flex-1">
+                <b className="text-lg">{s.firstName} {s.lastName}</b>
+                <p className="text-xs text-muted-foreground">{t(verifyPct(s) === 100 ? 'پروفایل تأییدشده' : 'بررسی در جریان است')}</p>
+              </div>
+              <Button size="icon" variant="outline" className="rounded-full" onClick={() => setEdit(true)} aria-label={t('ویرایش')}><Pencil className="size-4" /></Button>
+            </div>
+            <div className="mt-3 grid gap-1.5 text-sm text-muted-foreground">
+              <span className="flex items-center gap-2"><Mail className="size-4" /><span dir="ltr">{s.email}</span></span>
+              <span className="flex items-center gap-2"><Phone className="size-4" /><span dir="ltr">{s.phone}</span></span>
             </div>
           </Card>
         </Item>
-        <Item><Wallet /></Item>
+        <Item className="grid gap-2">
+          <RowLink to="/wallet" icon={<Wallet className="size-5" />} title={t('کیف پول')} sub={eur(s.balance)} />
+          <RowLink to="/academy" icon={<GraduationCap className="size-5" />} title={t('آکادمی Vimos')} />
+          <RowLink to="/services" icon={<Tags className="size-5" />} title={t('خدمات و قیمت')} sub={`${fa(s.services.filter(x => x.active).length)} ${t('فعال')}`} />
+          <RowLink to="/promote" icon={<Megaphone className="size-5" />} title={t('تبلیغات')} />
+          <RowLink to="/support" icon={<LifeBuoy className="size-5" />} title={t('پشتیبانی')} />
+        </Item>
         <Item><Verify /></Item>
-        <Item><Academy /></Item>
         <Item>
           <Card>
-            <div className="flex items-center gap-3"><MapPin className="size-5 text-primary" /><b className="flex-1">شعاع فعالیت</b></div>
-            <div className="mt-3 grid grid-cols-4 gap-2">
-              {[5, 10, 20, 30].map(r => (
-                <button key={r} onClick={() => set(x => ({ ...x, radius: r }))} className={cn('h-11 rounded-full border text-sm font-semibold transition', s.radius === r ? 'border-primary bg-primary text-primary-foreground' : 'bg-card')}>{fa(r)} کیلومتر</button>
+            <div className="flex items-center gap-3"><Languages className="size-5 text-primary" /><b className="flex-1">{t('زبان')}</b></div>
+            <div className="mt-3 grid grid-cols-3 gap-2">
+              {LANGS.map(l => (
+                <button key={l.id} onClick={() => set(x => ({ ...x, lang: l.id }))} className={cn('h-11 rounded-full border text-sm font-semibold transition', s.lang === l.id ? 'border-primary bg-primary text-primary-foreground' : 'bg-card')}>{l.flag} {l.label}</button>
               ))}
             </div>
           </Card>
         </Item>
         <Item>
-          <Card className="flex items-center gap-3"><Moon className="size-5 text-primary" /><b className="flex-1">حالت تیره</b><Switch checked={dark} onCheckedChange={setDark} aria-label="حالت تیره" /></Card>
+          <Card>
+            <div className="flex items-center gap-3"><MapPin className="size-5 text-primary" /><b className="flex-1">{t('شعاع فعالیت')}</b></div>
+            <div className="mt-3 grid grid-cols-4 gap-2">
+              {[5, 10, 20, 30].map(r => (
+                <button key={r} onClick={() => set(x => ({ ...x, radius: r }))} className={cn('h-11 rounded-full border text-sm font-semibold transition', s.radius === r ? 'border-primary bg-primary text-primary-foreground' : 'bg-card')}>{fa(r)} {t('کیلومتر')}</button>
+              ))}
+            </div>
+          </Card>
         </Item>
         <Item>
-          <Button variant="outline" onClick={() => nav({ to: '/' })} className="h-12 w-full rounded-full"><LogOut className="size-4" /> خروج</Button>
+          <Card className="flex items-center gap-3"><Moon className="size-5 text-primary" /><b className="flex-1">{t('حالت تیره')}</b><Switch checked={dark} onCheckedChange={setDark} aria-label={t('حالت تیره')} /></Card>
+        </Item>
+        <Item>
+          <Button variant="outline" onClick={() => nav({ to: '/' })} className="h-12 w-full rounded-full"><LogOut className="size-4" /> {t('خروج')}</Button>
         </Item>
       </Stagger>
+      <AccountSheet open={edit} onOpenChange={setEdit} />
     </Page>
   );
 }

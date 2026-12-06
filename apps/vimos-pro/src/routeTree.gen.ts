@@ -14,11 +14,18 @@ import { Route as AppRouteImport } from './routes/_app'
 import { Route as AppAssistantRouteImport } from './routes/_app/assistant'
 import { Route as AppHomeRouteImport } from './routes/_app/home'
 import { Route as AppProfileRouteImport } from './routes/_app/profile'
+import { Route as AppPromoteRouteImport } from './routes/_app/promote'
+import { Route as AppServicesRouteImport } from './routes/_app/services'
+import { Route as AppSupportRouteImport } from './routes/_app/support'
+import { Route as AppWalletRouteImport } from './routes/_app/wallet'
+import { Route as AppAcademyIndexRouteImport } from './routes/_app/academy.index'
+import { Route as AppAcademyIdRouteImport } from './routes/_app/academy.$id'
 import { Route as AppMessagesIndexRouteImport } from './routes/_app/messages.index'
 import { Route as AppMessagesIdRouteImport } from './routes/_app/messages.$id'
 import { Route as AppMissionsIdRouteImport } from './routes/_app/missions.$id'
 import { Route as AppRequestsIndexRouteImport } from './routes/_app/requests.index'
 import { Route as AppRequestsIdRouteImport } from './routes/_app/requests.$id'
+import { Route as AppScheduleIdRouteImport } from './routes/_app/schedule.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -42,6 +49,36 @@ const AppHomeRoute = AppHomeRouteImport.update({
 const AppProfileRoute = AppProfileRouteImport.update({
   id: '/profile',
   path: '/profile',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppPromoteRoute = AppPromoteRouteImport.update({
+  id: '/promote',
+  path: '/promote',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppServicesRoute = AppServicesRouteImport.update({
+  id: '/services',
+  path: '/services',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppSupportRoute = AppSupportRouteImport.update({
+  id: '/support',
+  path: '/support',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppWalletRoute = AppWalletRouteImport.update({
+  id: '/wallet',
+  path: '/wallet',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppAcademyIndexRoute = AppAcademyIndexRouteImport.update({
+  id: '/academy/',
+  path: '/academy/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppAcademyIdRoute = AppAcademyIdRouteImport.update({
+  id: '/academy/$id',
+  path: '/academy/$id',
   getParentRoute: () => AppRoute,
 } as any)
 const AppMessagesIndexRoute = AppMessagesIndexRouteImport.update({
@@ -69,15 +106,27 @@ const AppRequestsIdRoute = AppRequestsIdRouteImport.update({
   path: '/requests/$id',
   getParentRoute: () => AppRoute,
 } as any)
+const AppScheduleIdRoute = AppScheduleIdRouteImport.update({
+  id: '/schedule/$id',
+  path: '/schedule/$id',
+  getParentRoute: () => AppRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/assistant': typeof AppAssistantRoute
   '/home': typeof AppHomeRoute
   '/profile': typeof AppProfileRoute
+  '/promote': typeof AppPromoteRoute
+  '/services': typeof AppServicesRoute
+  '/support': typeof AppSupportRoute
+  '/wallet': typeof AppWalletRoute
+  '/academy/$id': typeof AppAcademyIdRoute
   '/messages/$id': typeof AppMessagesIdRoute
   '/missions/$id': typeof AppMissionsIdRoute
   '/requests/$id': typeof AppRequestsIdRoute
+  '/schedule/$id': typeof AppScheduleIdRoute
+  '/academy/': typeof AppAcademyIndexRoute
   '/messages/': typeof AppMessagesIndexRoute
   '/requests/': typeof AppRequestsIndexRoute
 }
@@ -86,9 +135,16 @@ export interface FileRoutesByTo {
   '/assistant': typeof AppAssistantRoute
   '/home': typeof AppHomeRoute
   '/profile': typeof AppProfileRoute
+  '/promote': typeof AppPromoteRoute
+  '/services': typeof AppServicesRoute
+  '/support': typeof AppSupportRoute
+  '/wallet': typeof AppWalletRoute
+  '/academy/$id': typeof AppAcademyIdRoute
   '/messages/$id': typeof AppMessagesIdRoute
   '/missions/$id': typeof AppMissionsIdRoute
   '/requests/$id': typeof AppRequestsIdRoute
+  '/schedule/$id': typeof AppScheduleIdRoute
+  '/academy': typeof AppAcademyIndexRoute
   '/messages': typeof AppMessagesIndexRoute
   '/requests': typeof AppRequestsIndexRoute
 }
@@ -99,9 +155,16 @@ export interface FileRoutesById {
   '/_app/assistant': typeof AppAssistantRoute
   '/_app/home': typeof AppHomeRoute
   '/_app/profile': typeof AppProfileRoute
+  '/_app/promote': typeof AppPromoteRoute
+  '/_app/services': typeof AppServicesRoute
+  '/_app/support': typeof AppSupportRoute
+  '/_app/wallet': typeof AppWalletRoute
+  '/_app/academy/$id': typeof AppAcademyIdRoute
   '/_app/messages/$id': typeof AppMessagesIdRoute
   '/_app/missions/$id': typeof AppMissionsIdRoute
   '/_app/requests/$id': typeof AppRequestsIdRoute
+  '/_app/schedule/$id': typeof AppScheduleIdRoute
+  '/_app/academy/': typeof AppAcademyIndexRoute
   '/_app/messages/': typeof AppMessagesIndexRoute
   '/_app/requests/': typeof AppRequestsIndexRoute
 }
@@ -112,9 +175,16 @@ export interface FileRouteTypes {
     | '/assistant'
     | '/home'
     | '/profile'
+    | '/promote'
+    | '/services'
+    | '/support'
+    | '/wallet'
+    | '/academy/$id'
     | '/messages/$id'
     | '/missions/$id'
     | '/requests/$id'
+    | '/schedule/$id'
+    | '/academy/'
     | '/messages/'
     | '/requests/'
   fileRoutesByTo: FileRoutesByTo
@@ -123,9 +193,16 @@ export interface FileRouteTypes {
     | '/assistant'
     | '/home'
     | '/profile'
+    | '/promote'
+    | '/services'
+    | '/support'
+    | '/wallet'
+    | '/academy/$id'
     | '/messages/$id'
     | '/missions/$id'
     | '/requests/$id'
+    | '/schedule/$id'
+    | '/academy'
     | '/messages'
     | '/requests'
   id:
@@ -135,9 +212,16 @@ export interface FileRouteTypes {
     | '/_app/assistant'
     | '/_app/home'
     | '/_app/profile'
+    | '/_app/promote'
+    | '/_app/services'
+    | '/_app/support'
+    | '/_app/wallet'
+    | '/_app/academy/$id'
     | '/_app/messages/$id'
     | '/_app/missions/$id'
     | '/_app/requests/$id'
+    | '/_app/schedule/$id'
+    | '/_app/academy/'
     | '/_app/messages/'
     | '/_app/requests/'
   fileRoutesById: FileRoutesById
@@ -184,6 +268,48 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppProfileRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/promote': {
+      id: '/_app/promote'
+      path: '/promote'
+      fullPath: '/promote'
+      preLoaderRoute: typeof AppPromoteRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/services': {
+      id: '/_app/services'
+      path: '/services'
+      fullPath: '/services'
+      preLoaderRoute: typeof AppServicesRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/support': {
+      id: '/_app/support'
+      path: '/support'
+      fullPath: '/support'
+      preLoaderRoute: typeof AppSupportRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/wallet': {
+      id: '/_app/wallet'
+      path: '/wallet'
+      fullPath: '/wallet'
+      preLoaderRoute: typeof AppWalletRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/academy/': {
+      id: '/_app/academy/'
+      path: '/academy'
+      fullPath: '/academy/'
+      preLoaderRoute: typeof AppAcademyIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/academy/$id': {
+      id: '/_app/academy/$id'
+      path: '/academy/$id'
+      fullPath: '/academy/$id'
+      preLoaderRoute: typeof AppAcademyIdRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/messages/': {
       id: '/_app/messages/'
       path: '/messages'
@@ -219,6 +345,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppRequestsIdRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/schedule/$id': {
+      id: '/_app/schedule/$id'
+      path: '/schedule/$id'
+      fullPath: '/schedule/$id'
+      preLoaderRoute: typeof AppScheduleIdRouteImport
+      parentRoute: typeof AppRoute
+    }
   }
 }
 
@@ -226,9 +359,16 @@ interface AppRouteChildren {
   AppAssistantRoute: typeof AppAssistantRoute
   AppHomeRoute: typeof AppHomeRoute
   AppProfileRoute: typeof AppProfileRoute
+  AppPromoteRoute: typeof AppPromoteRoute
+  AppServicesRoute: typeof AppServicesRoute
+  AppSupportRoute: typeof AppSupportRoute
+  AppWalletRoute: typeof AppWalletRoute
+  AppAcademyIdRoute: typeof AppAcademyIdRoute
   AppMessagesIdRoute: typeof AppMessagesIdRoute
   AppMissionsIdRoute: typeof AppMissionsIdRoute
   AppRequestsIdRoute: typeof AppRequestsIdRoute
+  AppScheduleIdRoute: typeof AppScheduleIdRoute
+  AppAcademyIndexRoute: typeof AppAcademyIndexRoute
   AppMessagesIndexRoute: typeof AppMessagesIndexRoute
   AppRequestsIndexRoute: typeof AppRequestsIndexRoute
 }
@@ -237,9 +377,16 @@ const AppRouteChildren: AppRouteChildren = {
   AppAssistantRoute: AppAssistantRoute,
   AppHomeRoute: AppHomeRoute,
   AppProfileRoute: AppProfileRoute,
+  AppPromoteRoute: AppPromoteRoute,
+  AppServicesRoute: AppServicesRoute,
+  AppSupportRoute: AppSupportRoute,
+  AppWalletRoute: AppWalletRoute,
+  AppAcademyIdRoute: AppAcademyIdRoute,
   AppMessagesIdRoute: AppMessagesIdRoute,
   AppMissionsIdRoute: AppMissionsIdRoute,
   AppRequestsIdRoute: AppRequestsIdRoute,
+  AppScheduleIdRoute: AppScheduleIdRoute,
+  AppAcademyIndexRoute: AppAcademyIndexRoute,
   AppMessagesIndexRoute: AppMessagesIndexRoute,
   AppRequestsIndexRoute: AppRequestsIndexRoute,
 }

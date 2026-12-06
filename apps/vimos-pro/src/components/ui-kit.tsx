@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { ChevronRight } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { cn } from '@project/components/lib/utils';
+import { useT } from '../lib/i18n';
 
 export const ease = [0.22, 1, 0.36, 1] as const;
 
@@ -45,6 +46,7 @@ export function Item({ children, className }: { children: ReactNode; className?:
 
 export function TopBar({ title, back, action }: { title: string; back?: boolean; action?: ReactNode }) {
   const router = useRouter();
+  const t = useT();
   return (
     <header className="glass sticky top-0 z-20 -mx-5 mb-4 flex items-center gap-3 px-5 pb-3 pt-[max(env(safe-area-inset-top),20px)]">
       {back && (
@@ -53,7 +55,7 @@ export function TopBar({ title, back, action }: { title: string; back?: boolean;
           aria-label="بازگشت"
           className="grid size-10 place-items-center rounded-full border bg-card transition active:scale-90"
         >
-          <ChevronRight className="size-5" />
+          <ChevronRight className="size-5 ltr:rotate-180" />
         </button>
       )}
       <h1 className={cn('flex-1 font-bold', back ? 'text-base' : 'text-2xl tracking-tight')}>{title}</h1>
@@ -88,7 +90,7 @@ export function RowLink({ to, params, icon, title, sub, end }: {
         <div className="truncate font-semibold">{title}</div>
         {sub && <div className="truncate text-xs text-muted-foreground">{sub}</div>}
       </div>
-      {end ?? <ChevronRight className="size-4 rotate-180 text-muted-foreground" />}
+      {end ?? <ChevronRight className="size-4 text-muted-foreground rtl:rotate-180" />}
     </Link>
   );
 }
@@ -117,11 +119,12 @@ export function Progress({ value }: { value: number }) {
 }
 
 export function Empty({ icon, title, sub }: { icon: ReactNode; title: string; sub: string }) {
+  const t = useT();
   return (
     <div className="grid justify-items-center gap-2 rounded-3xl border border-dashed p-8 text-center">
       <IconTile icon={icon} className="size-14" />
-      <b>{title}</b>
-      <p className="text-sm text-muted-foreground">{sub}</p>
+      <b>{t(title)}</b>
+      <p className="text-sm text-muted-foreground">{t(sub)}</p>
     </div>
   );
 }

@@ -1,7 +1,11 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 
-export const eur = (n: number) => new Intl.NumberFormat('fa-IR', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(n);
-export const fa = (n: number | string) => String(n).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[+d]);
+export type Lang = 'fa' | 'en' | 'fr';
+let LANG: Lang = 'fa';
+export const setLangGlobal = (l: Lang) => { LANG = l; };
+const LOCALE = { fa: 'fa-IR', en: 'en-GB', fr: 'fr-FR' };
+export const eur = (n: number) => new Intl.NumberFormat(LOCALE[LANG], { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(n);
+export const fa = (n: number | string) => (LANG === 'fa' ? String(n).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[+d]) : String(n));
 
 export type Opp = { id: string; title: string; area: string; when: string; details: string; category: string; budget: string; img?: string };
 export type Offer = { id: string; oppId: string; price: number; note: string; status: 'pending' | 'accepted' | 'withdrawn' };
@@ -20,15 +24,58 @@ export const OPPS: Opp[] = [
 export const STEPS = ['پذیرفته شد', 'در راه', 'در حال انجام', 'انجام شد'];
 export const CHECKS = ['هماهنگی رسیدن با مشتری', 'عکس پیش از کار', 'بررسی ابزار', 'عکس پس از کار', 'تأیید مشتری'];
 export const DOCS = ['مدرک هویتی', 'سلفی با مدرک', 'گواهی محل سکونت', 'بیمهٔ مسئولیت مدنی', 'شمارهٔ SIRET'];
-export const MODULES = [
-  { t: 'پذیرایی درست از مشتری', d: '۱۰ دقیقه' },
-  { t: 'تهیهٔ برآورد شفاف', d: '۱۵ دقیقه' },
-  { t: 'ایمنی در محل کار', d: '۲۰ دقیقه' },
-  { t: 'مدیریت اتفاق پیش‌بینی‌نشده', d: '۱۰ دقیقه' },
+export const DOC_INFO = [
+  { why: 'برای اطمینان از هویت واقعی شما.', how: ['کارت ملی، پاسپورت یا کارت اقامت معتبر', 'هر دو روی کارت', 'عکس واضح، بدون نور زیاد و برش'] },
+  { why: 'تا مطمئن شویم مدرک متعلق به خود شماست.', how: ['چهره و مدرک هر دو دیده شوند', 'بدون عینک آفتابی و کلاه', 'نور کافی'] },
+  { why: 'برای نمایش درخواست‌های نزدیک محل زندگی شما.', how: ['قبض برق، گاز یا اینترنت', 'کمتر از ۳ ماه پیش', 'نام شما روی سند'] },
+  { why: 'برای پوشش خسارت‌های احتمالی به مشتری.', how: ['گواهی بیمهٔ RC Pro معتبر', 'تاریخ اعتبار مشخص', 'فایل PDF یا عکس'] },
+  { why: 'برای فعالیت قانونی به‌عنوان مستقل در فرانسه.', how: ['شمارهٔ ۱۴ رقمی SIRET', 'گواهی INSEE یا Kbis', 'از سایت autoentrepreneur.urssaf.fr'] },
 ];
+export type Q = { q: string; a: string[]; ok: number };
+export type Module = { id: string; t: string; d: string; video: string; img: string; body: string; quiz: Q[] };
+const V = 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/';
+export const MODULES: Module[] = [
+  { id: 'a1', t: 'پذیرایی درست از مشتری', d: '۱۰ دقیقه', video: V + 'ForBiggerJoyrides.mp4', img: 'https://images.unsplash.com/photo-1600880292203-757bb62b4baf?w=900&q=70',
+    body: 'سر وقت برسید، خودتان را معرفی کنید و پیش از شروع، کار را با مشتری مرور کنید. در پایان محل را تمیز تحویل دهید.',
+    quiz: [
+      { q: 'اگر ۱۰ دقیقه دیر برسید چه کار می‌کنید؟', a: ['هیچ کاری', 'از قبل به مشتری پیام می‌دهم', 'مأموریت را لغو می‌کنم'], ok: 1 },
+      { q: 'پیش از شروع کار چه کار کنیم؟', a: ['کار را با مشتری مرور کنیم', 'مستقیم شروع کنیم', 'قیمت را بالا ببریم'], ok: 0 },
+    ] },
+  { id: 'a2', t: 'تهیهٔ برآورد شفاف', d: '۱۵ دقیقه', video: V + 'ForBiggerMeltdowns.mp4', img: 'https://images.unsplash.com/photo-1554224155-6726b3ff858f?w=900&q=70',
+    body: 'قیمت را به بخش‌های دستمزد، مصالح و جابه‌جایی تقسیم کنید. هر هزینهٔ احتمالی را از قبل بگویید.',
+    quiz: [
+      { q: 'برآورد خوب شامل چیست؟', a: ['فقط عدد نهایی', 'دستمزد، مصالح و جابه‌جایی', 'هیچ‌چیز'], ok: 1 },
+      { q: 'هزینهٔ پیش‌بینی‌نشده را کی بگوییم؟', a: ['بعد از کار', 'هرگز', 'پیش از شروع'], ok: 2 },
+    ] },
+  { id: 'a3', t: 'ایمنی در محل کار', d: '۲۰ دقیقه', video: V + 'ForBiggerBlazes.mp4', img: 'https://images.unsplash.com/photo-1581244277943-fe4a9c777189?w=900&q=70',
+    body: 'از تجهیزات محافظ استفاده کنید، برق را پیش از کار قطع کنید و نردبان را روی سطح صاف بگذارید.',
+    quiz: [
+      { q: 'پیش از کار برقی چه کنیم؟', a: ['برق را قطع کنیم', 'سریع کار کنیم', 'دستکش نپوشیم'], ok: 0 },
+      { q: 'نردبان کجا گذاشته شود؟', a: ['روی فرش', 'روی سطح صاف و محکم', 'روی صندلی'], ok: 1 },
+    ] },
+  { id: 'a4', t: 'مدیریت اتفاق پیش‌بینی‌نشده', d: '۱۰ دقیقه', video: V + 'ForBiggerEscapes.mp4', img: 'https://images.unsplash.com/photo-1504307651254-35680f356dfd?w=900&q=70',
+    body: 'آرام بمانید، از مشکل عکس بگیرید، فوراً به مشتری اطلاع دهید و راه‌حل را با هم انتخاب کنید.',
+    quiz: [
+      { q: 'اگر وسیله‌ای شکست؟', a: ['پنهان کنم', 'عکس بگیرم و به مشتری بگویم', 'بروم'], ok: 1 },
+      { q: 'راه‌حل را چطور انتخاب کنیم؟', a: ['با مشتری', 'تنهایی', 'بعداً'], ok: 0 },
+    ] },
+];
+
+export type Service = { id: string; name: string; unit: 'hour' | 'job' | 'm2'; price: number; active: boolean };
+export type Ticket = { from: 'me' | 'team'; text: string; time: string };
+export type Promo = { id: string; kind: 'star' | 'banner' | 'top'; label: string; until: string };
 
 type State = {
   name: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone: string;
+  lang: Lang;
+  services: Service[];
+  promos: Promo[];
+  quiz: Record<string, number>;
+  support: Ticket[];
   available: boolean;
   balance: number;
   offers: Offer[];
@@ -42,6 +89,19 @@ type State = {
 
 const initial: State = {
   name: 'سارا احمدی',
+  firstName: 'سارا',
+  lastName: 'احمدی',
+  email: 'sara.ahmadi@mail.fr',
+  phone: '+33 6 12 34 56 78',
+  lang: 'fa',
+  services: [
+    { id: 'sv1', name: 'نقاشی ساختمان', unit: 'm2', price: 8, active: true },
+    { id: 'sv2', name: 'مونتاژ مبلمان', unit: 'hour', price: 30, active: true },
+    { id: 'sv3', name: 'نظافت منزل', unit: 'hour', price: 22, active: false },
+  ],
+  promos: [],
+  quiz: {},
+  support: [{ from: 'team', text: 'سلام! تیم پشتیبانی Vimos اینجاست. چطور کمکتان کنیم؟', time: '۰۹:۰۰' }],
   available: true,
   balance: 240,
   offers: [{ id: 'f1', oppId: 'o1', price: 180, note: 'مصالح محافظ کف همراه من است.', status: 'pending' }],
@@ -80,6 +140,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     } catch { /* ignore */ }
     setReady(true);
   }, []);
+  setLangGlobal(s.lang);
+  useEffect(() => {
+    document.documentElement.lang = s.lang;
+    document.documentElement.dir = s.lang === 'fa' ? 'rtl' : 'ltr';
+  }, [s.lang]);
   useEffect(() => {
     if (ready) localStorage.setItem(KEY, JSON.stringify(s));
   }, [s, ready]);
@@ -93,7 +158,7 @@ export function useStore() {
 }
 
 export const verifyPct = (s: State) => {
-  const items = [...s.docs.map(d => d === 2), s.modules.every(Boolean)];
+  const items = [...s.docs.map(d => d === 2), MODULES.every(m => (s.quiz[m.id] ?? 0) >= 2)];
   return Math.round((items.filter(Boolean).length / items.length) * 100);
 };
 

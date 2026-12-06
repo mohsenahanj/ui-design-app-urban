@@ -1,62 +1,54 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { motion } from 'framer-motion';
-import { Bell, CalendarCheck, MapPin, ShieldCheck, TrendingUp } from 'lucide-react';
+import { Bell, CalendarCheck, ChevronLeft, GraduationCap, LifeBuoy, MapPin, Megaphone, ShieldCheck, Tags, Wallet } from 'lucide-react';
 import { useState } from 'react';
-import { Bar, BarChart, ResponsiveContainer, XAxis } from 'recharts';
 import { toast } from 'sonner';
 import { Switch } from '@project/components/ui/switch';
 import { Card, Item, Page, Progress, RowLink, Stagger } from '../../components/ui-kit';
-import { eur, fa, OPPS, useStore, verifyPct } from '../../lib/store';
+import { EarningsCard } from '../../components/earnings';
+import { eur, fa, MODULES, OPPS, useStore, verifyPct } from '../../lib/store';
+import { APPTS, DAYS } from '../../lib/schedule';
+import { useT } from '../../lib/i18n';
 import { cn } from '@project/components/lib/utils';
 
-export const Route = createFileRoute('/_app/home')({ head: () => ({ meta: [{ title: 'خانه · Vimos Pro' }] }), component: HomePage });
+export const Route = createFileRoute('/_app/home')({ head: () => ({ meta: [{ title: 'Vimos Pro' }] }), component: HomePage });
 
-const EARN = [60, 0, 120, 90, 150, 60, 180, 120].map((v, i) => ({ w: fa(i + 1), v }));
-const DAYS = ['ش', 'ی', 'د', 'س', 'چ', 'پ', 'ج'];
-const EVENTS: Record<number, { h: string; t: string }[]> = {
-  1: [{ h: '۱۰:۰۰–۱۲:۰۰', t: 'نظافت آپارتمان · مارک' }],
-  3: [{ h: '۱۷:۰۰–۱۸:۰۰', t: 'نصب ویندوز · هوگو' }],
-  0: [{ h: '۱۴:۰۰–۱۶:۰۰', t: 'مونتاژ مبلمان · سوفی' }],
-};
+const TOOLS = [
+  { to: '/academy', label: 'آکادمی', icon: GraduationCap },
+  { to: '/services', label: 'خدمات و قیمت', icon: Tags },
+  { to: '/promote', label: 'تبلیغات', icon: Megaphone },
+  { to: '/support', label: 'پشتیبانی', icon: LifeBuoy },
+] as const;
 
 function HomePage() {
   const { s, set } = useStore();
-  const [day, setDay] = useState(0);
+  const t = useT();
   const pct = verifyPct(s);
+  const passed = MODULES.filter(m => (s.quiz[m.id] ?? 0) >= 2).length;
   return (
     <Page>
-      <header className="flex items-center justify-between pt-[max(env(safe-area-inset-top),24px)] pb-4">
+      <header className="flex items-center justify-between pb-4 pt-[max(env(safe-area-inset-top),24px)]">
         <div>
-          <p className="text-sm text-muted-foreground">سلام 👋</p>
-          <h1 className="text-2xl font-extrabold">{s.name}</h1>
+          <p className="text-sm text-muted-foreground">{t('سلام 👋')}</p>
+          <h1 className="text-2xl font-extrabold">{s.firstName} {s.lastName}</h1>
         </div>
-        <button onClick={() => toast('اعلان تازه‌ای ندارید')} aria-label="اعلان‌ها" className="relative grid size-11 place-items-center rounded-full border bg-card">
+        <button onClick={() => toast(t('اعلان تازه‌ای ندارید'))} aria-label="notifications" className="relative grid size-11 place-items-center rounded-full border bg-card">
           <Bell className="size-5" />
           <span className="absolute right-3 top-2.5 size-2 rounded-full bg-secondary" />
         </button>
       </header>
 
       <Stagger className="grid gap-4">
+        <Item><EarningsCard /></Item>
+
         <Item>
-          <div className="hero-grad relative overflow-hidden rounded-[28px] p-5 text-white shadow-xl">
-            <motion.div className="absolute -left-10 -top-10 size-40 rounded-full bg-secondary/40 blur-3xl" animate={{ x: [0, 30, 0], y: [0, 20, 0] }} transition={{ duration: 8, repeat: Infinity }} />
-            <div className="relative flex items-start justify-between">
-              <div>
-                <p className="text-sm text-white/70">درآمد قابل برداشت</p>
-                <p className="num mt-1 text-4xl font-extrabold">{eur(s.balance)}</p>
-              </div>
-              <span className="flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-1 text-xs"><TrendingUp className="size-3.5" /> ۱۸٪+</span>
-            </div>
-            <div className="relative mt-3 h-24" dir="ltr">
-              <ResponsiveContainer>
-                <BarChart data={EARN}>
-                  <XAxis dataKey="w" tick={{ fill: 'rgba(255,255,255,.6)', fontSize: 11 }} axisLine={false} tickLine={false} />
-                  <Bar dataKey="v" radius={[6, 6, 6, 6]} fill="hsl(40 100% 64%)" animationDuration={1200} />
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
-            <Link to="/profile" hash="wallet" className="relative mt-2 inline-block rounded-full bg-white px-4 py-2 text-sm font-bold text-[hsl(230_50%_14%)]">کیف پول</Link>
-          </div>
+          <Link to="/wallet">
+            <Card className="flex items-center gap-3 transition active:scale-[0.98]">
+              <span className="grid size-11 place-items-center rounded-2xl bg-secondary/20 text-secondary-foreground"><Wallet className="size-5" /></span>
+              <div className="flex-1"><p className="text-xs text-muted-foreground">{t('موجودی قابل برداشت')}</p><b className="num text-xl">{eur(s.balance)}</b></div>
+              <span className="rounded-full bg-primary px-4 py-2 text-sm font-bold text-primary-foreground">{t('کیف پول')}</span>
+            </Card>
+          </Link>
         </Item>
 
         <Item>
@@ -66,11 +58,22 @@ function HomePage() {
               <CalendarCheck className="size-5" />
             </span>
             <div className="flex-1">
-              <b>{s.available ? 'آماده برای مأموریت' : 'در حالت توقف'}</b>
-              <p className="text-xs text-muted-foreground">درخواست‌های نزدیک شما را دریافت می‌کنید.</p>
+              <b>{t(s.available ? 'آماده برای مأموریت' : 'در حالت توقف')}</b>
+              <p className="text-xs text-muted-foreground">{t('درخواست‌های نزدیک شما را دریافت می‌کنید.')}</p>
             </div>
-            <Switch checked={s.available} onCheckedChange={v => { set(x => ({ ...x, available: v })); toast(v ? 'شما در دسترس هستید' : 'دریافت درخواست متوقف شد'); }} aria-label="در دسترس بودن" />
+            <Switch checked={s.available} onCheckedChange={v => { set(x => ({ ...x, available: v })); toast(t(v ? 'شما در دسترس هستید' : 'دریافت درخواست متوقف شد')); }} aria-label="available" />
           </Card>
+        </Item>
+
+        <Item>
+          <div className="grid grid-cols-4 gap-2">
+            {TOOLS.map(x => (
+              <Link key={x.to} to={x.to} className="grid justify-items-center gap-1.5 rounded-3xl border bg-card p-3 text-center text-[11px] font-semibold shadow-sm transition active:scale-95">
+                <span className="grid size-10 place-items-center rounded-2xl bg-accent text-accent-foreground"><x.icon className="size-5" /></span>
+                {t(x.label)}
+              </Link>
+            ))}
+          </div>
         </Item>
 
         {pct < 100 && (
@@ -79,7 +82,7 @@ function HomePage() {
               <Card className="transition active:scale-[0.98]">
                 <div className="mb-3 flex items-center gap-3">
                   <ShieldCheck className="size-5 text-primary" />
-                  <b className="flex-1">تکمیل بررسی پروفایل</b>
+                  <b className="flex-1">{t('تکمیل بررسی پروفایل')}</b>
                   <span className="num font-bold text-primary">{fa(pct)}٪</span>
                 </div>
                 <Progress value={pct} />
@@ -89,32 +92,18 @@ function HomePage() {
         )}
 
         <Item>
-          <Card>
-            <b>برنامهٔ این هفته</b>
-            <div className="mt-3 grid grid-cols-7 gap-1.5">
-              {DAYS.map((d, i) => (
-                <button key={d} onClick={() => setDay(i)} className={cn('relative grid h-16 place-items-center content-center gap-1 rounded-2xl text-xs transition', day === i ? 'text-primary-foreground' : 'bg-muted/60 text-muted-foreground')}>
-                  {day === i && <motion.span layoutId="day" className="absolute inset-0 rounded-2xl bg-primary" transition={{ type: 'spring', stiffness: 400, damping: 30 }} />}
-                  <span className="relative">{d}</span>
-                  <b className="num relative text-base">{fa(i + 6)}</b>
-                  <span className={cn('relative size-1.5 rounded-full', EVENTS[i] ? (day === i ? 'bg-secondary' : 'bg-primary') : 'bg-transparent')} />
-                </button>
-              ))}
-            </div>
-            <div className="mt-3 grid gap-2">
-              {(EVENTS[day] ?? []).map(e => (
-                <motion.div key={e.t} initial={{ opacity: 0, x: 10 }} animate={{ opacity: 1, x: 0 }} className="flex items-center gap-3 rounded-2xl bg-accent p-3 text-accent-foreground">
-                  <span className="num text-sm font-bold">{e.h}</span><span className="text-sm">{e.t}</span>
-                </motion.div>
-              ))}
-              {!EVENTS[day] && <p className="text-sm text-muted-foreground">این روز آزاد است.</p>}
-            </div>
-          </Card>
+          <Link to="/academy" className="hero-grad flex items-center gap-3 rounded-3xl p-4 text-white shadow-lg transition active:scale-[0.98]">
+            <GraduationCap className="size-8 text-secondary" />
+            <div className="flex-1"><b>{t('آکادمی Vimos')}</b><p className="text-xs text-white/70">{fa(passed)} {t('از ۴ درس')}</p></div>
+            <ChevronLeft className="size-5 ltr:rotate-180" />
+          </Link>
         </Item>
 
+        <Item><WeekCard /></Item>
+
         <Item className="flex items-center justify-between pt-2">
-          <h2 className="text-lg font-bold">درخواست‌های تازه</h2>
-          <Link to="/requests" className="text-sm font-semibold text-primary">دیدن همه</Link>
+          <h2 className="text-lg font-bold">{t('درخواست‌های تازه')}</h2>
+          <Link to="/requests" className="text-sm font-semibold text-primary">{t('دیدن همه')}</Link>
         </Item>
         {OPPS.slice(0, 3).map(o => (
           <Item key={o.id}>
@@ -123,5 +112,38 @@ function HomePage() {
         ))}
       </Stagger>
     </Page>
+  );
+}
+
+function WeekCard() {
+  const t = useT();
+  const [day, setDay] = useState(0);
+  const list = APPTS.filter(a => a.day === day).sort((a, b) => a.h.localeCompare(b.h));
+  return (
+    <Card>
+      <b>{t('برنامهٔ این هفته')}</b>
+      <div className="mt-3 grid grid-cols-7 gap-1.5">
+        {DAYS.map((d, i) => (
+          <button key={d} onClick={() => setDay(i)} className={cn('relative grid h-16 place-items-center content-center gap-1 rounded-2xl text-xs transition', day === i ? 'text-primary-foreground' : 'bg-muted/60 text-muted-foreground')}>
+            {day === i && <motion.span layoutId="day" className="absolute inset-0 rounded-2xl bg-primary" transition={{ type: 'spring', stiffness: 400, damping: 30 }} />}
+            <span className="relative">{d}</span>
+            <b className="num relative text-base">{fa(i + 6)}</b>
+            <span className={cn('relative size-1.5 rounded-full', APPTS.some(a => a.day === i) ? (day === i ? 'bg-secondary' : 'bg-primary') : 'bg-transparent')} />
+          </button>
+        ))}
+      </div>
+      <div className="mt-3 grid gap-2">
+        {list.map(e => (
+          <motion.div key={e.id} initial={{ opacity: 0, x: 10 }} animate={{ opacity: 1, x: 0 }}>
+            <Link to="/schedule/$id" params={{ id: e.id }} className="flex items-center gap-3 rounded-2xl bg-accent p-3 text-accent-foreground transition active:scale-[0.98]">
+              <span className="num text-sm font-bold">{e.h}</span>
+              <span className="flex-1 text-sm">{e.title} · {e.client}</span>
+              <ChevronLeft className="size-4 ltr:rotate-180" />
+            </Link>
+          </motion.div>
+        ))}
+        {!list.length && <p className="text-sm text-muted-foreground">{t('این روز آزاد است.')}</p>}
+      </div>
+    </Card>
   );
 }
