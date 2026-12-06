@@ -20,5 +20,7 @@ export const PREP: Record<string, string[]> = {
 export const EARN = {
   week: DAYS.map((x, i) => ({ x, v: [60, 120, 0, 55, 90, 0, 40][i] })),
   month: [1, 2, 3, 4].map(i => ({ x: String(i), v: [210, 340, 180, 365][i - 1] })),
+  // weekly breakdown for each month of the year (Jan..Dec)
+  months: Array.from({ length: 12 }, (_, mi) => [0, 1, 2, 3].map(w => Math.round(80 + ((mi * 37 + w * 53) % 200)))),
   year: Array.from({ length: 12 }, (_, i) => ({ x: String(i + 1), v: [620, 540, 880, 760, 940, 1010, 720, 480, 990, 1120, 1095, 365][i] })),
 };

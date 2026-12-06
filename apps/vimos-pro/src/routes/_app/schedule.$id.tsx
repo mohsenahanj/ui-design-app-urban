@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
+import { motion } from 'framer-motion';
 import { CalendarDays, Clock, Euro, MapPin, MessageCircle, Navigation, StickyNote, User } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Button } from '@project/components/ui/button';
@@ -43,8 +44,14 @@ function ApptPage() {
           </Card>
         </Item>
         <Item>
-          <div className="overflow-hidden rounded-3xl border shadow-sm">
-            <iframe title={t('نقشه')} src={`https://maps.google.com/maps?q=${encodeURIComponent(a.address)}&z=15&output=embed`} className="h-56 w-full border-0" loading="lazy" />
+          <div className="relative overflow-hidden rounded-3xl border shadow-sm">
+            <iframe title={t('نقشه')} src={`https://maps.google.com/maps?q=${encodeURIComponent(a.address)}&z=15&output=embed`} className="h-56 w-full border-0 [filter:grayscale(1)_contrast(1.1)_brightness(1.05)] dark:[filter:grayscale(1)_invert(0.92)_contrast(0.9)]" loading="lazy" />
+            <div className="pointer-events-none absolute inset-0 bg-primary/25 mix-blend-multiply dark:bg-primary/40 dark:mix-blend-color" />
+            <div className="pointer-events-none absolute inset-0 shadow-[inset_0_0_40px_hsl(var(--primary)/0.35)]" />
+            <div className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-full">
+              <motion.span className="absolute left-1/2 top-full size-10 -translate-x-1/2 -translate-y-1/2 rounded-full bg-secondary/40" animate={{ scale: [0.6, 1.8], opacity: [0.8, 0] }} transition={{ duration: 1.6, repeat: Infinity }} />
+              <span className="relative grid size-10 place-items-center rounded-full rounded-br-none bg-secondary shadow-lg ring-4 ring-white [transform:rotate(45deg)]"><span className="size-3 rounded-full bg-white" /></span>
+            </div>
           </div>
         </Item>
         <Item className="grid grid-cols-2 gap-2">

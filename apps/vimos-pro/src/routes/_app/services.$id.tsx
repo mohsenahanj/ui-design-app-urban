@@ -1,7 +1,7 @@
 import { createFileRoute, useNavigate } from '@tanstack/react-router';
 import { motion } from 'framer-motion';
 import { ImagePlus, Loader2, Percent, Tags, Trash2, X } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { useUpload } from 'zitejs/upload';
 import {
@@ -53,17 +53,56 @@ function Photos({ sv, upd }: { sv: Service; upd: (p: Partial<Service>) => void }
   );
 }
 
+const DURS: [number, string][] = [[24, '۲۴ ساعت'], [48, '۴۸ ساعت'], [72, '۳ روز'], [168, 'یک هفته']];
+
+function useNow(ms = 1000) {
+  const [n, setN] = useState(Date.now());
+  useEffect(() => { const id = setInterval(() => setN(Date.now()), ms); return () => clearInterval(id); }, [ms]);
+  return n;
+}
+
+function DealBanner({ name, unit, o, n, until }: { name: string; unit: string; o: number; n: number; until: number }) {
+  const t = useT();
+  const now = useNow();
+  const left = Math.max(0, until - now);
+  const d = Math.floor(left / 864e5), h = Math.floor(left / 36e5) % 24, mi = Math.floor(left / 6e4) % 60, se = Math.floor(left / 1e3) % 60;
+  const off = n > 0 && n < o ? Math.round((1 - n / o) * 100) : 0;
+  return (
+    <div className="relative overflow-hidden rounded-[24px] bg-[hsl(160_55%_9%)] p-4 text-white shadow-xl">
+      <svg className="absolute inset-0 size-full opacity-[0.18]" aria-hidden><defs><pattern id="dots" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.3" fill="white" /></pattern></defs><rect width="100%" height="100%" fill="url(#dots)" /></svg>
+      <motion.div className="absolute -end-10 -top-16 size-48 rounded-full bg-secondary" animate={{ scale: [1, 1.08, 1] }} transition={{ duration: 4, repeat: Infinity }} />
+      <div className="absolute -bottom-12 -start-8 size-32 rounded-full bg-[hsl(84_75%_48%)] opacity-70 blur-xl" />
+      <motion.div className="absolute end-4 top-3 grid size-[72px] rotate-12 place-items-center rounded-full border-2 border-dashed border-white/80 bg-white text-[hsl(21_90%_45%)] shadow-lg" animate={{ rotate: [12, -6, 12] }} transition={{ duration: 3, repeat: Infinity }}>
+        <span className="num text-center leading-none"><b className="block text-xl">{off ? `−${fa(off)}٪` : '%'}</b><span className="text-[9px] font-bold">{t('ویژه')}</span></span>
+      </motion.div>
+      <div className="relative max-w-[65%]">
+        <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider backdrop-blur">⚡ {t('پیشنهاد محدود')}</span>
+        <p className="mt-2 text-sm font-semibold">{name}</p>
+        <p className="mt-1 flex flex-wrap items-baseline gap-x-2"><b className="num text-3xl">{eur(n > 0 ? n : o)}</b><span className="text-xs opacity-80">{unit}</span><s className="num text-sm opacity-60">{eur(o)}</s></p>
+      </div>
+      <div className="relative mt-3 flex items-center gap-1.5" dir="ltr">
+        {[[d, t('روز')], [h, t('ساعت')], [mi, t('دقیقه')], [se, t('ثانیه')]].map(([v, l]) => (
+          <div key={String(l)} className="grid min-w-12 justify-items-center rounded-xl bg-white/10 px-2 py-1 backdrop-blur">
+            <b className="num text-base">{fa(String(v).padStart(2, '0'))}</b><span className="text-[9px] opacity-70">{l}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function DealCard({ sv, upd }: { sv: Service; upd: (p: Partial<Service>) => void }) {
   const t = useT();
   const unit = t(UNITS.find(u => u[0] === sv.unit)![1]);
   const [oldP, setOld] = useState(String(sv.deal?.oldPrice ?? sv.price));
   const [newP, setNew] = useState(String(sv.deal?.newPrice ?? ''));
   const [err, setErr] = useState('');
+  const [hours, setHours] = useState(sv.deal?.hours ?? 48);
   const save = (active: boolean) => {
     const o = num(oldP), n = num(newP);
     if (active && !(n > 0 && n < o)) { setErr(t('قیمت جدید باید کمتر باشد')); return; }
     setErr('');
-    upd({ deal: { oldPrice: o, newPrice: n || o, active } });
+    upd({ deal: { oldPrice: o, newPrice: n || o, active, hours, until: Date.now() + hours * 36e5 } });
     toast.success(t('تغییرات ذخیره شد'));
   };
   const o = num(oldP), n = num(newP);
@@ -76,13 +115,14 @@ function DealCard({ sv, upd }: { sv: Service; upd: (p: Partial<Service>) => void
         <div className="grid gap-1"><Label>{t('قیمت جدید')}</Label><Input inputMode="decimal" value={newP} onChange={e => setNew(e.target.value)} className="h-11 rounded-2xl" /></div>
       </div>
       {err && <p className="mt-2 text-sm text-destructive">{err}</p>}
-      <p className="mb-1.5 mt-3 text-xs font-semibold text-muted-foreground">{t('پیش‌نمایش برای مشتری')}</p>
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-l from-secondary to-primary p-4 text-white">
-        <motion.div className="absolute -end-6 -top-6 size-24 rounded-full bg-white/20 blur-xl" animate={{ scale: [1, 1.3, 1] }} transition={{ duration: 3, repeat: Infinity }} />
-        <p className="relative text-sm opacity-90">⭐ {t(sv.name)}</p>
-        <p className="relative mt-1 text-xl font-extrabold"><span className="num">{eur(n > 0 ? n : o)}</span> <span className="text-sm font-medium">{unit}</span> <span className="text-sm font-medium opacity-80">{t('به جای')} <s className="num">{eur(o)}</s></span></p>
-        {n > 0 && n < o && <span className="num relative mt-2 inline-block rounded-full bg-white px-2 py-0.5 text-xs font-bold text-primary">−{fa(Math.round((1 - n / o) * 100))}٪</span>}
+      <p className="mb-1.5 mt-3 text-xs font-semibold text-muted-foreground">{t('مدت تخفیف')}</p>
+      <div className="grid grid-cols-4 gap-1.5">
+        {DURS.map(([h, l]) => (
+          <button key={h} onClick={() => setHours(h)} className={cn('h-10 rounded-2xl border text-xs font-semibold transition', hours === h ? 'border-secondary bg-secondary text-white' : 'bg-card')}>{t(l)}</button>
+        ))}
       </div>
+      <p className="mb-1.5 mt-3 text-xs font-semibold text-muted-foreground">{t('پیش‌نمایش برای مشتری')}</p>
+      <DealBanner name={t(sv.name)} unit={unit} o={o} n={n} until={sv.deal?.active && sv.deal.until ? sv.deal.until : Date.now() + hours * 36e5} />
       <Button variant="outline" className="mt-3 h-11 w-full rounded-full" onClick={() => save(true)}>{t('ذخیره')}</Button>
     </Card>
   );

@@ -45,14 +45,16 @@ function BottomBar({ path }: { path: string }) {
   const tr = useT();
   const active = TABS.findIndex(t => t && isOn(path, t.to));
   return (
-    <nav className="nav-dark fixed inset-x-0 bottom-3 z-30 mx-auto grid h-[68px] w-[min(420px,calc(100%-24px))] grid-cols-5 items-center rounded-[26px] border border-white/10 shadow-[0_20px_50px_-12px_hsl(160_60%_6%/0.6)] lg:hidden">
+    <>
+    <div className="bottom-fade pointer-events-none fixed inset-x-0 bottom-0 z-20 h-28 lg:hidden" />
+    <nav className="liquid fixed inset-x-0 bottom-3 z-30 mx-auto grid h-[68px] w-[min(420px,calc(100%-24px))] grid-cols-5 items-center rounded-[26px] border border-white/50 dark:border-white/10 lg:hidden">
       {TABS.map((t, i) =>
         t ? (
           <Link key={t.to} to={t.to} className="relative grid h-full place-items-center content-center gap-1 text-[10.5px]">
-            <motion.span animate={{ y: active === i ? -1 : 0 }} className={cn('relative grid size-9 place-items-center rounded-2xl transition-colors', active === i ? 'bg-white/10 text-white' : 'text-white/45')}>
+            <motion.span animate={{ y: active === i ? -1 : 0 }} className={cn('relative grid size-9 place-items-center rounded-2xl transition-colors', active === i ? 'bg-primary/10 text-primary' : 'text-foreground/50')}>
               <t.icon className="size-[21px]" strokeWidth={active === i ? 2.3 : 1.8} />
             </motion.span>
-            <span className={cn('relative', active === i ? 'font-bold text-white' : 'text-white/45')}>{tr(t.label)}</span>
+            <span className={cn('relative', active === i ? 'font-bold text-primary' : 'text-foreground/50')}>{tr(t.label)}</span>
             {active === i && <motion.span layoutId="tabdot" className="absolute bottom-1 h-1 w-4 rounded-full bg-secondary" transition={{ type: 'spring', stiffness: 500, damping: 34 }} />}
           </Link>
         ) : (
@@ -64,6 +66,7 @@ function BottomBar({ path }: { path: string }) {
         ),
       )}
     </nav>
+    </>
   );
 }
 

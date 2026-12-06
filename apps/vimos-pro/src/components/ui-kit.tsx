@@ -48,7 +48,7 @@ export function TopBar({ title, back, action }: { title: string; back?: boolean;
   const router = useRouter();
   const t = useT();
   return (
-    <header className="glass sticky top-0 z-20 -mx-5 mb-4 flex items-center gap-3 px-5 pb-3 lg:-mx-10 lg:px-10 pt-[max(env(safe-area-inset-top),20px)]">
+    <header className="liquid sticky top-2 z-20 mb-4 flex items-center gap-3 rounded-[24px] border border-white/50 px-3 py-2.5 dark:border-white/10 mt-[max(env(safe-area-inset-top),8px)]">
       {back && (
         <button
           onClick={() => router.history.back()}

@@ -1,3 +1,4 @@
+import { MediaSlider } from '../../components/media';
 import { createFileRoute, notFound, useNavigate } from '@tanstack/react-router';
 import { motion } from 'framer-motion';
 import { Calendar, CheckCircle2, Lock, MapPin, Wallet } from 'lucide-react';
@@ -57,7 +58,7 @@ function OppDetail() {
     set(x => ({
       ...x,
       offers: x.offers.map(f => (f.id === existing.id ? { ...f, status: 'accepted' } : f)),
-      missions: [{ id: mid, title: o.title, client: 'لئا', when: 'شنبه، ساعت ۱۰', price: existing.price, step: 0, checks: [false, false, false, false, false] }, ...x.missions],
+      missions: [{ id: mid, title: o.title, client: 'لئا', when: 'شنبه، ساعت ۱۰', price: existing.price, at: Date.now() + 4 * 36e5, step: 0, checks: [false, false, false, false, false] }, ...x.missions],
       threads: [{ id: uid(), name: 'لئا', project: o.title, online: true, archived: false, messages: [{ from: 'them', text: 'سلام! پیشنهاد شما را می‌پذیرم.', time: now() }] }, ...x.threads],
     }));
     toast.success(t('پیشنهاد پذیرفته شد · مأموریت اضافه شد'));
@@ -74,10 +75,11 @@ function OppDetail() {
     <Page>
       <TopBar title={o.title} back />
       {o.img === 'room' ? (
-        <motion.div initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.6, ease }} className="relative mb-4 overflow-hidden rounded-[28px]">
-          <img src="https://images.fillout.com/947535/qmvrx8soqm/generated-images/p2usWdwWB475j1shd8VpxU/img_8MZYoUIn6uKGB5-k.jpg" alt="" className="aspect-[4/3] w-full object-cover" />
-          <span className="absolute bottom-3 end-3 rounded-full bg-black/60 px-3 py-1 text-xs text-white backdrop-blur">{t('عکس مشتری')}</span>
-        </motion.div>
+        <MediaSlider label={t('عکس مشتری')} items={[
+          { type: 'img', src: 'https://images.fillout.com/947535/qmvrx8soqm/generated-images/p2usWdwWB475j1shd8VpxU/img_8MZYoUIn6uKGB5-k.jpg' },
+          { type: 'img', src: 'https://images.unsplash.com/photo-1562259949-e8e7689d7828?w=900&q=70' },
+          { type: 'video', src: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4', poster: 'https://images.unsplash.com/photo-1589939705384-5185137a7f0f?w=900&q=70' },
+        ]} />
       ) : (
         <div className="hero-grad mb-4 grid aspect-[16/7] place-items-center rounded-[28px] text-white"><Pill>{t(o.category)}</Pill></div>
       )}

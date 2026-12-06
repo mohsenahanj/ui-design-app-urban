@@ -9,7 +9,7 @@ export const fa = (n: number | string) => (LANG === 'fa' ? String(n).replace(/\d
 
 export type Opp = { id: string; title: string; area: string; when: string; details: string; category: string; budget: [number, number]; img?: string };
 export type Offer = { id: string; oppId: string; price: number; note: string; status: 'pending' | 'accepted' | 'withdrawn' };
-export type Mission = { id: string; title: string; client: string; when: string; price: number; step: number; checks: boolean[]; cancelled?: boolean };
+export type Mission = { id: string; title: string; client: string; when: string; price: number; step: number; checks: boolean[]; cancelled?: boolean; at?: number; alarm?: number; departedAt?: number; notified?: boolean };
 export type Msg = { from: 'me' | 'them'; text: string; time: string };
 export type Thread = { id: string; name: string; project: string; online: boolean; archived: boolean; messages: Msg[] };
 export type Tx = { id: string; label: string; amount: number; date: string };
@@ -61,7 +61,7 @@ export const MODULES: Module[] = [
     ] },
 ];
 
-export type Deal = { oldPrice: number; newPrice: number; active: boolean };
+export type Deal = { oldPrice: number; newPrice: number; active: boolean; until?: number; hours?: number };
 export type Service = { id: string; name: string; cat: string; sub?: string; unit: 'hour' | 'job' | 'm2'; price: number; active: boolean; desc?: string; photos?: string[]; deal?: Deal };
 export type Bank = { id: string; holder: string; iban: string; bank: string; status: 'pending' | 'verified' };
 export type AiSession = { id: string; title: string; date: string; msgs: AiMsg[] };
@@ -132,7 +132,7 @@ const initial: State = {
   available: true,
   balance: 240,
   offers: [{ id: 'f1', oppId: 'o1', price: 180, note: 'مصالح محافظ کف همراه من است.', status: 'pending' }],
-  missions: [{ id: 'm1', title: 'مونتاژ مبلمان', client: 'سوفی', when: 'شنبه، ساعت ۱۴', price: 60, step: 0, checks: [false, false, false, false, false] }],
+  missions: [{ id: 'm1', title: 'مونتاژ مبلمان', client: 'سوفی', when: 'شنبه، ساعت ۱۴', price: 60, at: Date.now() + 2 * 864e5, step: 0, checks: [false, false, false, false, false] }],
   threads: [
     { id: 't1', name: 'سوفی', project: 'مونتاژ مبلمان', online: true, archived: false, messages: [
       { from: 'them', text: 'سلام! می‌توانید ابزارتان را بیاورید؟', time: '10:12' },
@@ -163,7 +163,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     try {
       const raw = localStorage.getItem(KEY);
-      if (raw) setS({ ...initial, ...JSON.parse(raw) });
+      if (raw) { const p = { ...initial, ...JSON.parse(raw) } as State; p.missions = p.missions.map((m, i) => (m.at ? m : { ...m, at: Date.now() + (i === p.missions.length - 1 ? 2 * 864e5 : 4 * 36e5) })); setS(p); }
     } catch { /* ignore */ }
     setReady(true);
   }, []);
