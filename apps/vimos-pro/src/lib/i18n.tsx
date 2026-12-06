@@ -1,4 +1,5 @@
 import { useStore, type Lang } from './store';
+import { D2 } from './dict';
 
 export const LANGS: { id: Lang; label: string; flag: string }[] = [
   { id: 'fa', label: 'فارسی', flag: '🇮🇷' },
@@ -50,9 +51,15 @@ const D: [string, string, string][] = [
   ['موجودی', 'Balance', 'Solde'], ['ورودی این ماه', 'In this month', 'Entrées ce mois'], ['خروجی این ماه', 'Out this month', 'Sorties ce mois'],
 ];
 
-const MAP = new Map(D.map(([fa, en, fr]) => [fa, { en, fr }]));
+const MAP = new Map([...D, ...D2].map(([fa, en, fr]) => [fa, { en, fr }]));
 
 export function useT() {
   const { s } = useStore();
   return (k: string) => (s.lang === 'fa' ? k : MAP.get(k)?.[s.lang] ?? k);
+}
+
+/** For sentences with variables: L('سلام ' + n, 'Hi ' + n, 'Salut ' + n) */
+export function useL() {
+  const { s } = useStore();
+  return (fa: string, en: string, fr: string) => ({ fa, en, fr })[s.lang];
 }

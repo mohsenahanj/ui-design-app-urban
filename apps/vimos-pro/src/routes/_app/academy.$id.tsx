@@ -31,7 +31,7 @@ function Quiz({ id }: { id: string }) {
       <div className="grid gap-4">
         {m.quiz.map((q, qi) => (
           <div key={q.q}>
-            <p className="mb-2 text-sm font-semibold">{qi + 1}. {q.q}</p>
+            <p className="mb-2 text-sm font-semibold">{qi + 1}. {t(q.q)}</p>
             <div className="grid gap-1.5">
               {q.a.map((a, ai) => {
                 const sel = ans[qi] === ai;
@@ -40,7 +40,7 @@ function Quiz({ id }: { id: string }) {
                 return (
                   <button key={a} disabled={checked} onClick={() => setAns(p => p.map((v, j) => (j === qi ? ai : v)))}
                     className={cn('flex items-center gap-2 rounded-2xl border p-3 text-start text-sm transition', sel && 'border-primary bg-primary/10', right && 'border-emerald-500 bg-emerald-500/10', wrong && 'border-destructive bg-destructive/10')}>
-                    <span className="flex-1">{a}</span>{right && <Check className="size-4 text-emerald-600" />}{wrong && <X className="size-4 text-destructive" />}
+                    <span className="flex-1">{t(a)}</span>{right && <Check className="size-4 text-emerald-600" />}{wrong && <X className="size-4 text-destructive" />}
                   </button>
                 );
               })}
@@ -70,7 +70,7 @@ function Lesson() {
           <p className="mb-2 text-sm font-semibold text-muted-foreground">{t('ویدیو')}</p>
           <video src={m.video} poster={m.img} controls playsInline className="aspect-video w-full rounded-3xl bg-black shadow-lg" />
         </Item>
-        <Item><Card><p className="leading-7">{m.body}</p></Card></Item>
+        <Item><Card><p className="leading-7">{t(m.body)}</p></Card></Item>
         <Item>
           <p className="mb-2 text-sm font-semibold text-muted-foreground">{t('گالری')}</p>
           <div className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5">

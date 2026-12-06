@@ -29,18 +29,23 @@ function ApptPage() {
       <Stagger className="grid gap-4">
         <Item>
           <div className="hero-grad rounded-[28px] p-5 text-white shadow-xl">
-            <p className="text-sm text-white/70">{DAYS[a.day]} {fa(a.day + 6)} · <span className="num">{a.h}</span></p>
-            <h2 className="mt-1 text-2xl font-extrabold">{a.title}</h2>
+            <p className="text-sm text-white/70">{t(DAYS[a.day])} {fa(a.day + 6)} · <span className="num">{fa(a.h)}</span></p>
+            <h2 className="mt-1 text-2xl font-extrabold">{t(a.title)}</h2>
           </div>
         </Item>
         <Item>
           <Card className="divide-y">
-            <Row icon={<User className="size-4" />} label={t('مشتری')}>{a.client}</Row>
-            <Row icon={<Clock className="size-4" />} label={t('زمان')}><span className="num">{a.h}</span></Row>
-            <Row icon={<MapPin className="size-4" />} label={t('آدرس')}>{a.address}</Row>
+            <Row icon={<User className="size-4" />} label={t('مشتری')}>{t(a.client)}</Row>
+            <Row icon={<Clock className="size-4" />} label={t('زمان')}><span className="num">{fa(a.h)}</span></Row>
+            <Row icon={<MapPin className="size-4" />} label={t('آدرس')}><span dir="ltr">{a.address}</span></Row>
             <Row icon={<Euro className="size-4" />} label={t('مبلغ')}><span className="num">{eur(a.price)}</span></Row>
-            <Row icon={<StickyNote className="size-4" />} label={t('توضیحات')}>{a.note}</Row>
+            <Row icon={<StickyNote className="size-4" />} label={t('توضیحات')}>{t(a.note)}</Row>
           </Card>
+        </Item>
+        <Item>
+          <div className="overflow-hidden rounded-3xl border shadow-sm">
+            <iframe title={t('نقشه')} src={`https://maps.google.com/maps?q=${encodeURIComponent(a.address)}&z=15&output=embed`} className="h-56 w-full border-0" loading="lazy" />
+          </div>
         </Item>
         <Item className="grid grid-cols-2 gap-2">
           <Button asChild variant="outline" className="h-12 rounded-full">

@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowUp, ChevronDown, Headphones } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Card, Page, TopBar } from '../../components/ui-kit';
-import { now, useStore } from '../../lib/store';
+import { fa, now, useStore } from '../../lib/store';
 import { useT } from '../../lib/i18n';
 import { cn } from '@project/components/lib/utils';
 
@@ -27,7 +27,7 @@ function Support() {
     if (!text) return;
     setQ('');
     set(x => ({ ...x, support: [...x.support, { from: 'me', text, time: now() }] }));
-    setTimeout(() => set(x => ({ ...x, support: [...x.support, { from: 'team', text: 'پیامتان رسید ✅ یکی از همکاران ما به‌زودی پاسخ می‌دهد. شمارهٔ پیگیری: #' + Math.floor(1000 + Math.random() * 9000), time: now() }] })), 1200);
+    setTimeout(() => set(x => ({ ...x, support: [...x.support, { from: 'team', text: 'پیامتان رسید ✅ یکی از همکاران ما به‌زودی پاسخ می‌دهد.', time: now() }] })), 1200);
   };
   return (
     <Page className="flex min-h-dvh flex-col">
@@ -40,8 +40,8 @@ function Support() {
       <div className="mb-4 grid gap-2">
         {FAQ.map(([a, b], i) => (
           <button key={a} onClick={() => setFaq(faq === i ? null : i)} className="rounded-2xl border bg-card p-3 text-start">
-            <span className="flex items-center gap-2 text-sm font-semibold"><span className="flex-1">{a}</span><ChevronDown className={cn('size-4 transition', faq === i && 'rotate-180')} /></span>
-            <AnimatePresence>{faq === i && <motion.p initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden pt-2 text-sm text-muted-foreground">{b}</motion.p>}</AnimatePresence>
+            <span className="flex items-center gap-2 text-sm font-semibold"><span className="flex-1">{t(a)}</span><ChevronDown className={cn('size-4 transition', faq === i && 'rotate-180')} /></span>
+            <AnimatePresence>{faq === i && <motion.p initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden pt-2 text-sm text-muted-foreground">{t(b)}</motion.p>}</AnimatePresence>
           </button>
         ))}
       </div>
@@ -49,7 +49,7 @@ function Support() {
       <div className="flex flex-1 flex-col gap-2">
         {s.support.map((m, i) => (
           <motion.div key={i} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className={cn('max-w-[85%] rounded-3xl px-4 py-2.5 text-sm', m.from === 'me' ? 'self-start bg-primary text-primary-foreground' : 'self-end border bg-card')}>
-            {m.text}<span className="num mt-1 block text-[10px] opacity-60">{m.time}</span>
+            {t(m.text)}<span className="num mt-1 block text-[10px] opacity-60">{fa(m.time)}</span>
           </motion.div>
         ))}
         <div ref={end} />

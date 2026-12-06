@@ -29,10 +29,10 @@ function AcademyList() {
                   <img src={m.img} alt="" className="size-full object-cover" />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
                   <PlayCircle className="absolute left-1/2 top-1/2 size-10 -translate-x-1/2 -translate-y-1/2 text-white/90" />
-                  <span className="absolute bottom-2 start-3 text-xs font-semibold text-white">{t('درس')} {fa(i + 1)} · {m.d}</span>
+                  <span className="absolute bottom-2 start-3 text-xs font-semibold text-white">{t('درس')} {fa(i + 1)} · {t(m.d)}</span>
                 </div>
                 <div className="flex items-center gap-2 p-3.5">
-                  <b className="flex-1">{m.t}</b>
+                  <b className="flex-1">{t(m.t)}</b>
                   {done && <span className="flex items-center gap-1 text-xs font-semibold text-emerald-600"><CheckCircle2 className="size-4" />{t('قبول شد')}</span>}
                 </div>
               </Link>

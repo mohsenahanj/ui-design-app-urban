@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate } from '@tanstack/react-router';
-import { Check, ChevronLeft, FileUp, GraduationCap, Languages, LifeBuoy, LogOut, Mail, MapPin, Megaphone, Moon, Pencil, Phone, ShieldCheck, Tags, Wallet } from 'lucide-react';
+import { Check, ChevronLeft, FileUp, GraduationCap, KeyRound, Languages, MonitorSmartphone, LifeBuoy, LogOut, Mail, MapPin, Megaphone, Moon, Pencil, Phone, ShieldCheck, Tags, Wallet } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { z } from 'zod';
@@ -33,7 +33,7 @@ function AccountSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (v:
   useEffect(() => { if (open) { setF({ firstName: s.firstName, lastName: s.lastName, email: s.email, phone: s.phone }); setErr({}); } }, [open]); // eslint-disable-line
   const save = () => {
     const r = schema.safeParse(f);
-    if (!r.success) return setErr(Object.fromEntries(r.error.issues.map(i => [i.path[0], i.message])));
+    if (!r.success) return setErr(Object.fromEntries(r.error.issues.map(i => [i.path[0], t(i.message)])));
     set(x => ({ ...x, ...r.data, name: `${r.data.firstName} ${r.data.lastName}` }));
     onOpenChange(false);
     toast.success(t('تغییرات ذخیره شد'));
@@ -67,12 +67,12 @@ function DocSheet({ i, onClose }: { i: number | null; onClose: () => void }) {
       <SheetContent side="bottom" className="mx-auto max-w-md rounded-t-[28px]">
         {i !== null && info && (
           <>
-            <SheetHeader><SheetTitle className="flex items-center gap-2">{DOCS[i]} <Pill tone={DS[s.docs[i]][1]}>{t(DS[s.docs[i]][0])}</Pill></SheetTitle></SheetHeader>
+            <SheetHeader><SheetTitle className="flex items-center gap-2">{t(DOCS[i])} <Pill tone={DS[s.docs[i]][1]}>{t(DS[s.docs[i]][0])}</Pill></SheetTitle></SheetHeader>
             <div className="mt-4 grid gap-4 text-sm">
-              <div><b>{t('چرا لازم است؟')}</b><p className="mt-1 text-muted-foreground">{info.why}</p></div>
+              <div><b>{t('چرا لازم است؟')}</b><p className="mt-1 text-muted-foreground">{t(info.why)}</p></div>
               <div>
                 <b>{t('چه چیزی قبول است')}</b>
-                <ul className="mt-2 grid gap-2">{info.how.map(h => <li key={h} className="flex gap-2"><Check className="size-4 shrink-0 text-emerald-500" />{h}</li>)}</ul>
+                <ul className="mt-2 grid gap-2">{info.how.map(h => <li key={h} className="flex gap-2"><Check className="size-4 shrink-0 text-emerald-500" />{t(h)}</li>)}</ul>
               </div>
               {s.docs[i] === 0 ? (
                 <label className="flex h-12 cursor-pointer items-center justify-center gap-2 rounded-full bg-primary font-bold text-primary-foreground">
@@ -103,7 +103,7 @@ function Verify() {
         <div className="mt-3 grid gap-2">
           {DOCS.map((d, i) => (
             <button key={d} onClick={() => setOpen(i)} className="flex items-center gap-3 rounded-2xl bg-muted/50 p-3 text-start transition active:scale-[0.98]">
-              <span className="flex-1 text-sm font-medium">{d}</span>
+              <span className="flex-1 text-sm font-medium">{t(d)}</span>
               <Pill tone={DS[s.docs[i]][1]}>{t(DS[s.docs[i]][0])}</Pill>
               <ChevronLeft className="size-4 text-muted-foreground ltr:rotate-180" />
             </button>
@@ -113,6 +113,57 @@ function Verify() {
       </Card>
       <DocSheet i={open} onClose={() => setOpen(null)} />
     </div>
+  );
+}
+
+const pwSchema = z.object({
+  cur: z.string().min(1, { error: 'رمز فعلی را وارد کنید' }),
+  next: z.string().regex(/^(?=.*\d)(?=.*[A-Z]).{8,}$/, { error: 'حداقل ۸ نویسه، یک عدد و یک حرف بزرگ' }),
+  confirm: z.string(),
+}).refine(v => v.next === v.confirm, { path: ['confirm'], error: 'تکرار رمز یکسان نیست' });
+
+function Security() {
+  const { s, set } = useStore();
+  const t = useT();
+  const [open, setOpen] = useState(false);
+  const [f, setF] = useState({ cur: '', next: '', confirm: '' });
+  const [err, setErr] = useState<Record<string, string>>({});
+  const save = () => {
+    const r = pwSchema.safeParse(f);
+    if (!r.success) return setErr(Object.fromEntries(r.error.issues.map(i => [String(i.path[0]), t(i.message)])));
+    set(x => ({ ...x, pwdChanged: new Date().toISOString().slice(0, 10) }));
+    setOpen(false); setF({ cur: '', next: '', confirm: '' }); setErr({});
+    toast.success(t('رمز عبور تغییر کرد'));
+  };
+  const fields: [keyof typeof f, string][] = [['cur', 'رمز فعلی'], ['next', 'رمز جدید'], ['confirm', 'تکرار رمز جدید']];
+  return (
+    <Card>
+      <div className="mb-2 flex items-center gap-3"><KeyRound className="size-5 text-primary" /><b className="flex-1">{t('امنیت')}</b></div>
+      <button onClick={() => setOpen(true)} className="flex w-full items-center gap-3 rounded-2xl bg-muted/50 p-3 text-start">
+        <span className="flex-1 text-sm font-medium">{t('تغییر رمز عبور')}</span>
+        {s.pwdChanged && <span className="num text-xs text-muted-foreground">{t('آخرین تغییر')}: {fa(s.pwdChanged)}</span>}
+        <ChevronLeft className="size-4 text-muted-foreground ltr:rotate-180" />
+      </button>
+      <button onClick={() => toast.success(t('از دستگاه‌های دیگر خارج شدید'))} className="mt-2 flex w-full items-center gap-3 rounded-2xl bg-muted/50 p-3 text-start">
+        <MonitorSmartphone className="size-4 text-muted-foreground" /><span className="flex-1 text-sm font-medium">{t('خروج از همهٔ دستگاه‌ها')}</span>
+      </button>
+      <Sheet open={open} onOpenChange={setOpen}>
+        <SheetContent side="bottom" className="mx-auto max-w-md rounded-t-[28px]">
+          <SheetHeader><SheetTitle>{t('تغییر رمز عبور')}</SheetTitle></SheetHeader>
+          <div className="mt-4 grid gap-3">
+            {fields.map(([k, l]) => (
+              <div key={k} className="grid gap-1.5">
+                <Label htmlFor={k}>{t(l)}</Label>
+                <Input id={k} type="password" dir="ltr" autoComplete={k === 'cur' ? 'current-password' : 'new-password'} value={f[k]} onChange={e => setF({ ...f, [k]: e.target.value })} aria-invalid={!!err[k]} className="h-12 rounded-2xl" />
+                {err[k] && <p className="text-xs text-destructive">{err[k]}</p>}
+              </div>
+            ))}
+            <p className="text-xs text-muted-foreground">{t('حداقل ۸ نویسه، یک عدد و یک حرف بزرگ')}</p>
+            <Button onClick={save} className="h-12 rounded-full font-bold">{t('ذخیره')}</Button>
+          </div>
+        </SheetContent>
+      </Sheet>
+    </Card>
   );
 }
 
@@ -130,9 +181,9 @@ function Profile() {
         <Item>
           <Card>
             <div className="flex items-center gap-4">
-              <span className="grid size-16 place-items-center rounded-full bg-gradient-to-br from-primary to-secondary text-2xl font-bold text-white">{s.firstName[0]}</span>
+              <span className="grid size-16 place-items-center rounded-full bg-gradient-to-br from-primary to-secondary text-2xl font-bold text-white">{t(s.firstName)[0]}</span>
               <div className="min-w-0 flex-1">
-                <b className="text-lg">{s.firstName} {s.lastName}</b>
+                <b className="text-lg">{t(s.firstName)} {t(s.lastName)}</b>
                 <p className="text-xs text-muted-foreground">{t(verifyPct(s) === 100 ? 'پروفایل تأییدشده' : 'بررسی در جریان است')}</p>
               </div>
               <Button size="icon" variant="outline" className="rounded-full" onClick={() => setEdit(true)} aria-label={t('ویرایش')}><Pencil className="size-4" /></Button>
@@ -151,6 +202,7 @@ function Profile() {
           <RowLink to="/support" icon={<LifeBuoy className="size-5" />} title={t('پشتیبانی')} />
         </Item>
         <Item><Verify /></Item>
+        <Item><Security /></Item>
         <Item>
           <Card>
             <div className="flex items-center gap-3"><Languages className="size-5 text-primary" /><b className="flex-1">{t('زبان')}</b></div>

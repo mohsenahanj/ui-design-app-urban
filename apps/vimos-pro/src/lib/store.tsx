@@ -7,7 +7,7 @@ const LOCALE = { fa: 'fa-IR', en: 'en-GB', fr: 'fr-FR' };
 export const eur = (n: number) => new Intl.NumberFormat(LOCALE[LANG], { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(n);
 export const fa = (n: number | string) => (LANG === 'fa' ? String(n).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[+d]) : String(n));
 
-export type Opp = { id: string; title: string; area: string; when: string; details: string; category: string; budget: string; img?: string };
+export type Opp = { id: string; title: string; area: string; when: string; details: string; category: string; budget: [number, number]; img?: string };
 export type Offer = { id: string; oppId: string; price: number; note: string; status: 'pending' | 'accepted' | 'withdrawn' };
 export type Mission = { id: string; title: string; client: string; when: string; price: number; step: number; checks: boolean[]; cancelled?: boolean };
 export type Msg = { from: 'me' | 'them'; text: string; time: string };
@@ -15,10 +15,10 @@ export type Thread = { id: string; name: string; project: string; online: boolea
 export type Tx = { id: string; label: string; amount: number; date: string };
 
 export const OPPS: Opp[] = [
-  { id: 'o1', title: 'نقاشی سالن پذیرایی', area: 'شمال رن', when: 'این هفته', details: 'دیوار و سقف، حدود ۲۵ متر مربع. مصالح توسط مشتری.', category: 'نقاشی', budget: '۱۵۰ تا ۲۲۰ €', img: 'room' },
-  { id: 'o2', title: 'نصب مجدد ویندوز', area: 'مرکز رن', when: 'فردا', details: 'نصب دوبارهٔ ویندوز روی لپ‌تاپ و انتقال فایل‌ها.', category: 'کامپیوتر', budget: '۴۰ تا ۷۰ €' },
-  { id: 'o3', title: 'مونتاژ مبلمان', area: 'جنوب رن', when: 'شنبه', details: 'یک کمد و دو قفسهٔ دیواری.', category: 'تعمیرات', budget: '۵۰ تا ۹۰ €' },
-  { id: 'o4', title: 'نظافت پس از بازسازی', area: 'شرق رن', when: 'دوشنبه', details: 'آپارتمان ۶۰ متری، شیشه‌ها و کف.', category: 'نظافت', budget: '۱۰۰ تا ۱۴۰ €' },
+  { id: 'o1', title: 'نقاشی سالن پذیرایی', area: 'شمال رن', when: 'این هفته', details: 'دیوار و سقف، حدود ۲۵ متر مربع. مصالح توسط مشتری.', category: 'نقاشی', budget: [150, 220], img: 'room' },
+  { id: 'o2', title: 'نصب مجدد ویندوز', area: 'مرکز رن', when: 'فردا', details: 'نصب دوبارهٔ ویندوز روی لپ‌تاپ و انتقال فایل‌ها.', category: 'کامپیوتر', budget: [40, 70] },
+  { id: 'o3', title: 'مونتاژ مبلمان', area: 'جنوب رن', when: 'شنبه', details: 'یک کمد و دو قفسهٔ دیواری.', category: 'تعمیرات', budget: [50, 90] },
+  { id: 'o4', title: 'نظافت پس از بازسازی', area: 'شرق رن', when: 'دوشنبه', details: 'آپارتمان ۶۰ متری، شیشه‌ها و کف.', category: 'نظافت', budget: [100, 140] },
 ];
 
 export const STEPS = ['پذیرفته شد', 'در راه', 'در حال انجام', 'انجام شد'];
@@ -61,7 +61,20 @@ export const MODULES: Module[] = [
     ] },
 ];
 
-export type Service = { id: string; name: string; unit: 'hour' | 'job' | 'm2'; price: number; active: boolean };
+export type Deal = { oldPrice: number; newPrice: number; active: boolean };
+export type Service = { id: string; name: string; cat: string; sub?: string; unit: 'hour' | 'job' | 'm2'; price: number; active: boolean; desc?: string; photos?: string[]; deal?: Deal };
+export type Bank = { id: string; holder: string; iban: string; bank: string; status: 'pending' | 'verified' };
+export type AiMsg = { me: boolean; text: string; acts?: { to: string; label: string }[]; stats?: [string, string][]; next?: string[] };
+
+// Category → subcategories (Persian keys are translated by t())
+export const CATS: Record<string, string[]> = {
+  'کامپیوتر': ['نرم‌افزار', 'سخت‌افزار', 'شبکه و اینترنت'],
+  'نقاشی': ['نقاشی داخلی', 'نقاشی نما', 'کاغذ دیواری'],
+  'تعمیرات': ['مونتاژ مبلمان', 'لوله‌کشی', 'برق‌کاری'],
+  'نظافت': ['نظافت منزل', 'نظافت پس از بازسازی', 'شیشه'],
+  'حیوانات خانگی': ['گرداندن سگ', 'نگهداری حیوان'],
+  'باغبانی': ['چمن‌زنی', 'هرس درخت'],
+};
 export type Ticket = { from: 'me' | 'team'; text: string; time: string };
 export type Promo = { id: string; kind: 'star' | 'banner' | 'top'; label: string; until: string };
 
@@ -76,6 +89,11 @@ type State = {
   promos: Promo[];
   quiz: Record<string, number>;
   support: Ticket[];
+  banks: Bank[];
+  seen: string[];
+  chat: AiMsg[];
+  prep: Record<string, boolean[]>;
+  pwdChanged?: string;
   available: boolean;
   balance: number;
   offers: Offer[];
@@ -95,25 +113,29 @@ const initial: State = {
   phone: '+33 6 12 34 56 78',
   lang: 'fa',
   services: [
-    { id: 'sv1', name: 'نقاشی ساختمان', unit: 'm2', price: 8, active: true },
-    { id: 'sv2', name: 'مونتاژ مبلمان', unit: 'hour', price: 30, active: true },
-    { id: 'sv3', name: 'نظافت منزل', unit: 'hour', price: 22, active: false },
+    { id: 'sv1', name: 'نقاشی داخلی', cat: 'نقاشی', sub: 'نقاشی داخلی', unit: 'm2', price: 8, active: true, desc: '', photos: [] },
+    { id: 'sv2', name: 'مونتاژ مبلمان', cat: 'تعمیرات', sub: 'مونتاژ مبلمان', unit: 'hour', price: 30, active: true, desc: '', photos: [] },
+    { id: 'sv3', name: 'گرداندن سگ', cat: 'حیوانات خانگی', sub: 'گرداندن سگ', unit: 'hour', price: 15, active: true, desc: '', photos: [], deal: { oldPrice: 15, newPrice: 7, active: true } },
   ],
+  banks: [],
+  seen: ['o3'],
+  chat: [],
+  prep: {},
   promos: [],
   quiz: {},
-  support: [{ from: 'team', text: 'سلام! تیم پشتیبانی Vimos اینجاست. چطور کمکتان کنیم؟', time: '۰۹:۰۰' }],
+  support: [{ from: 'team', text: 'سلام! تیم پشتیبانی Vimos اینجاست. چطور کمکتان کنیم؟', time: '09:00' }],
   available: true,
   balance: 240,
   offers: [{ id: 'f1', oppId: 'o1', price: 180, note: 'مصالح محافظ کف همراه من است.', status: 'pending' }],
   missions: [{ id: 'm1', title: 'مونتاژ مبلمان', client: 'سوفی', when: 'شنبه، ساعت ۱۴', price: 60, step: 0, checks: [false, false, false, false, false] }],
   threads: [
     { id: 't1', name: 'سوفی', project: 'مونتاژ مبلمان', online: true, archived: false, messages: [
-      { from: 'them', text: 'سلام! می‌توانید ابزارتان را بیاورید؟', time: '۱۰:۱۲' },
-      { from: 'me', text: 'حتماً، همهٔ وسایل لازم را می‌آورم.', time: '۱۰:۱۵' },
+      { from: 'them', text: 'سلام! می‌توانید ابزارتان را بیاورید؟', time: '10:12' },
+      { from: 'me', text: 'حتماً، همهٔ وسایل لازم را می‌آورم.', time: '10:15' },
     ] },
     { id: 't2', name: 'مارک', project: 'نقاشی اتاق خواب', online: false, archived: true, messages: [
-      { from: 'me', text: 'مأموریت انجام شد، ممنون!', time: '۱۷:۴۰' },
-      { from: 'them', text: 'ممنون از شما.', time: '۱۷:۴۲' },
+      { from: 'me', text: 'مأموریت انجام شد، ممنون!', time: '17:40' },
+      { from: 'them', text: 'ممنون از شما.', time: '17:42' },
     ] },
   ],
   txs: [
@@ -128,7 +150,7 @@ const initial: State = {
 
 type Ctx = { s: State; set: (fn: (s: State) => State) => void };
 const StoreCtx = createContext<Ctx | null>(null);
-const KEY = 'vimos-pro-v1';
+const KEY = 'vimos-pro-v2';
 
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [s, setS] = useState<State>(initial);
@@ -162,5 +184,5 @@ export const verifyPct = (s: State) => {
   return Math.round((items.filter(Boolean).length / items.length) * 100);
 };
 
-export const now = () => fa(new Date().toTimeString().slice(0, 5));
+export const now = () => new Date().toTimeString().slice(0, 5);
 export const uid = () => Math.random().toString(36).slice(2, 9);

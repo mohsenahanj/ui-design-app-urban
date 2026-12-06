@@ -1,4 +1,4 @@
-import { createFileRoute } from '@tanstack/react-router';
+import { createFileRoute, Link } from '@tanstack/react-router';
 import { motion } from 'framer-motion';
 import { Crown, Eye, Megaphone, MousePointerClick, Star, type LucideIcon } from 'lucide-react';
 import { useState } from 'react';
@@ -74,6 +74,18 @@ function Promote() {
             </Card>
           </Item>
         ))}
+        {s.services.some(x => x.deal?.active) && (
+          <Item>
+            <h2 className="mb-2 font-bold">{t('تخفیف‌های فعال')}</h2>
+            <div className="grid gap-2">
+              {s.services.filter(x => x.deal?.active).map(x => (
+                <Link key={x.id} to="/services/$id" params={{ id: x.id }} className="rounded-2xl bg-gradient-to-l from-secondary to-primary p-3 text-sm text-white">
+                  ⭐ <b>{t(x.name)}</b> · <span className="num font-bold">{eur(x.deal!.newPrice)}</span> {t('به جای')} <s className="num">{eur(x.deal!.oldPrice)}</s>
+                </Link>
+              ))}
+            </div>
+          </Item>
+        )}
         {!!s.promos.length && (
           <Item>
             <h2 className="mb-2 font-bold">{t('تبلیغات فعال')}</h2>

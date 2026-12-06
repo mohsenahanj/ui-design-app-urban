@@ -6,6 +6,7 @@ import { toast } from 'sonner';
 import { Switch } from '@project/components/ui/switch';
 import { Card, Item, Page, Progress, RowLink, Stagger } from '../../components/ui-kit';
 import { EarningsCard } from '../../components/earnings';
+import { TodayBrief } from '../../components/today-brief';
 import { eur, fa, MODULES, OPPS, useStore, verifyPct } from '../../lib/store';
 import { APPTS, DAYS } from '../../lib/schedule';
 import { useT } from '../../lib/i18n';
@@ -14,7 +15,6 @@ import { cn } from '@project/components/lib/utils';
 export const Route = createFileRoute('/_app/home')({ head: () => ({ meta: [{ title: 'Vimos Pro' }] }), component: HomePage });
 
 const TOOLS = [
-  { to: '/academy', label: 'آکادمی', icon: GraduationCap },
   { to: '/services', label: 'خدمات و قیمت', icon: Tags },
   { to: '/promote', label: 'تبلیغات', icon: Megaphone },
   { to: '/support', label: 'پشتیبانی', icon: LifeBuoy },
@@ -30,7 +30,7 @@ function HomePage() {
       <header className="flex items-center justify-between pb-4 pt-[max(env(safe-area-inset-top),24px)]">
         <div>
           <p className="text-sm text-muted-foreground">{t('سلام 👋')}</p>
-          <h1 className="text-2xl font-extrabold">{s.firstName} {s.lastName}</h1>
+          <h1 className="text-2xl font-extrabold">{t(s.firstName)} {t(s.lastName)}</h1>
         </div>
         <button onClick={() => toast(t('اعلان تازه‌ای ندارید'))} aria-label="notifications" className="relative grid size-11 place-items-center rounded-full border bg-card">
           <Bell className="size-5" />
@@ -39,6 +39,7 @@ function HomePage() {
       </header>
 
       <Stagger className="grid gap-4">
+        <Item><TodayBrief /></Item>
         <Item><EarningsCard /></Item>
 
         <Item>
@@ -66,7 +67,7 @@ function HomePage() {
         </Item>
 
         <Item>
-          <div className="grid grid-cols-4 gap-2">
+          <div className="grid grid-cols-3 gap-2">
             {TOOLS.map(x => (
               <Link key={x.to} to={x.to} className="grid justify-items-center gap-1.5 rounded-3xl border bg-card p-3 text-center text-[11px] font-semibold shadow-sm transition active:scale-95">
                 <span className="grid size-10 place-items-center rounded-2xl bg-accent text-accent-foreground"><x.icon className="size-5" /></span>
@@ -107,7 +108,7 @@ function HomePage() {
         </Item>
         {OPPS.slice(0, 3).map(o => (
           <Item key={o.id}>
-            <RowLink to="/requests/$id" params={{ id: o.id }} icon={<MapPin className="size-5" />} title={o.title} sub={`${o.area} · ${o.when} · ${o.budget}`} />
+            <RowLink to="/requests/$id" params={{ id: o.id }} icon={<MapPin className="size-5" />} title={t(o.title)} sub={`${t(o.area)} · ${t(o.when)} · ${eur(o.budget[0])}–${eur(o.budget[1])}`} />
           </Item>
         ))}
       </Stagger>
@@ -126,7 +127,7 @@ function WeekCard() {
         {DAYS.map((d, i) => (
           <button key={d} onClick={() => setDay(i)} className={cn('relative grid h-16 place-items-center content-center gap-1 rounded-2xl text-xs transition', day === i ? 'text-primary-foreground' : 'bg-muted/60 text-muted-foreground')}>
             {day === i && <motion.span layoutId="day" className="absolute inset-0 rounded-2xl bg-primary" transition={{ type: 'spring', stiffness: 400, damping: 30 }} />}
-            <span className="relative">{d}</span>
+            <span className="relative">{t(d)}</span>
             <b className="num relative text-base">{fa(i + 6)}</b>
             <span className={cn('relative size-1.5 rounded-full', APPTS.some(a => a.day === i) ? (day === i ? 'bg-secondary' : 'bg-primary') : 'bg-transparent')} />
           </button>
@@ -136,8 +137,8 @@ function WeekCard() {
         {list.map(e => (
           <motion.div key={e.id} initial={{ opacity: 0, x: 10 }} animate={{ opacity: 1, x: 0 }}>
             <Link to="/schedule/$id" params={{ id: e.id }} className="flex items-center gap-3 rounded-2xl bg-accent p-3 text-accent-foreground transition active:scale-[0.98]">
-              <span className="num text-sm font-bold">{e.h}</span>
-              <span className="flex-1 text-sm">{e.title} · {e.client}</span>
+              <span className="num text-sm font-bold">{fa(e.h)}</span>
+              <span className="flex-1 text-sm">{t(e.title)} · {t(e.client)}</span>
               <ChevronLeft className="size-4 ltr:rotate-180" />
             </Link>
           </motion.div>

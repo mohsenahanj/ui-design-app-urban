@@ -9,6 +9,8 @@ import { Input } from '@project/components/ui/input';
 import { Textarea } from '@project/components/ui/textarea';
 import { Card, ease, Page, Pill, TopBar } from '../../components/ui-kit';
 import { eur, OPPS, uid, now, useStore } from '../../lib/store';
+import { useT } from '../../lib/i18n';
+import { useEffect } from 'react';
 
 export const Route = createFileRoute('/_app/requests/$id')({
   loader: ({ params }) => {
@@ -27,7 +29,9 @@ const schema = z.object({
 function OppDetail() {
   const o = Route.useLoaderData();
   const { s, set } = useStore();
+  const t = useT();
   const nav = useNavigate();
+  useEffect(() => { if (!s.seen.includes(o.id)) set(x => ({ ...x, seen: [...x.seen, o.id] })); }, [o.id]); // eslint-disable-line
   const existing = s.offers.find(f => f.oppId === o.id && f.status !== 'withdrawn');
   const [price, setPrice] = useState(existing ? String(existing.price) : '');
   const [note, setNote] = useState(existing?.note ?? '');
@@ -35,7 +39,7 @@ function OppDetail() {
 
   const submit = () => {
     const r = schema.safeParse({ price, note });
-    if (!r.success) return setErr(r.error.issues[0].message);
+    if (!r.success) return setErr(t(r.error.issues[0].message));
     setErr(null);
     set(x => ({
       ...x,
@@ -43,7 +47,7 @@ function OppDetail() {
         ? x.offers.map(f => (f.id === existing.id ? { ...f, price: r.data.price, note: r.data.note } : f))
         : [{ id: uid(), oppId: o.id, price: r.data.price, note: r.data.note, status: 'pending' }, ...x.offers],
     }));
-    toast.success(existing ? 'پیشنهاد به‌روز شد' : 'پیشنهاد محرمانه ارسال شد');
+    toast.success(t(existing ? 'پیشنهاد به‌روز شد' : 'پیشنهاد محرمانه ارسال شد'));
     nav({ to: '/requests' });
   };
 
@@ -56,14 +60,14 @@ function OppDetail() {
       missions: [{ id: mid, title: o.title, client: 'لئا', when: 'شنبه، ساعت ۱۰', price: existing.price, step: 0, checks: [false, false, false, false, false] }, ...x.missions],
       threads: [{ id: uid(), name: 'لئا', project: o.title, online: true, archived: false, messages: [{ from: 'them', text: 'سلام! پیشنهاد شما را می‌پذیرم.', time: now() }] }, ...x.threads],
     }));
-    toast.success('پیشنهاد پذیرفته شد · مأموریت اضافه شد');
+    toast.success(t('پیشنهاد پذیرفته شد · مأموریت اضافه شد'));
     nav({ to: '/missions/$id', params: { id: mid } });
   };
 
   const withdraw = () => {
     if (!existing) return;
     set(x => ({ ...x, offers: x.offers.map(f => (f.id === existing.id ? { ...f, status: 'withdrawn' } : f)) }));
-    toast('پیشنهاد پس گرفته شد');
+    toast(t('پیشنهاد پس گرفته شد'));
   };
 
   return (
@@ -71,39 +75,39 @@ function OppDetail() {
       <TopBar title={o.title} back />
       {o.img === 'room' ? (
         <motion.div initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.6, ease }} className="relative mb-4 overflow-hidden rounded-[28px]">
-          <img src="https://images.fillout.com/947535/qmvrx8soqm/generated-images/p2usWdwWB475j1shd8VpxU/img_8MZYoUIn6uKGB5-k.jpg" alt="عکس محل از طرف مشتری" className="aspect-[4/3] w-full object-cover" />
-          <span className="absolute bottom-3 right-3 rounded-full bg-black/60 px-3 py-1 text-xs text-white backdrop-blur">عکس مشتری</span>
+          <img src="https://images.fillout.com/947535/qmvrx8soqm/generated-images/p2usWdwWB475j1shd8VpxU/img_8MZYoUIn6uKGB5-k.jpg" alt="" className="aspect-[4/3] w-full object-cover" />
+          <span className="absolute bottom-3 end-3 rounded-full bg-black/60 px-3 py-1 text-xs text-white backdrop-blur">{t('عکس مشتری')}</span>
         </motion.div>
       ) : (
-        <div className="hero-grad mb-4 grid aspect-[16/7] place-items-center rounded-[28px] text-white"><Pill>{o.category}</Pill></div>
+        <div className="hero-grad mb-4 grid aspect-[16/7] place-items-center rounded-[28px] text-white"><Pill>{t(o.category)}</Pill></div>
       )}
       <Card className="grid gap-3">
-        <div className="flex items-center gap-3"><MapPin className="size-5 text-primary" /><span>{o.area} · <span className="text-muted-foreground">آدرس دقیق پس از پذیرش</span></span></div>
-        <div className="flex items-center gap-3"><Calendar className="size-5 text-primary" />{o.when}</div>
-        <div className="flex items-center gap-3"><Wallet className="size-5 text-primary" />بودجهٔ تخمینی: {o.budget}</div>
-        <p className="text-sm text-muted-foreground">{o.details}</p>
+        <div className="flex items-center gap-3"><MapPin className="size-5 text-primary" /><span>{t(o.area)} · <span className="text-muted-foreground">{t('آدرس دقیق پس از پذیرش')}</span></span></div>
+        <div className="flex items-center gap-3"><Calendar className="size-5 text-primary" />{t(o.when)}</div>
+        <div className="flex items-center gap-3"><Wallet className="size-5 text-primary" />{t('بودجهٔ تخمینی')}: {eur(o.budget[0])}–{eur(o.budget[1])}</div>
+        <p className="text-sm text-muted-foreground">{t(o.details)}</p>
       </Card>
 
       <div className="mt-4 flex items-center gap-2 rounded-2xl bg-accent p-3 text-sm text-accent-foreground">
-        <Lock className="size-4" /> پیشنهاد شما محرمانه است و فقط مشتری آن را می‌بیند.
+        <Lock className="size-4" /> {t('پیشنهاد شما محرمانه است و فقط مشتری آن را می‌بیند.')}
       </div>
 
       {existing?.status === 'accepted' ? (
-        <Card className="mt-4 flex items-center gap-3"><CheckCircle2 className="size-6 text-emerald-500" /><b>این پیشنهاد پذیرفته شده است.</b></Card>
+        <Card className="mt-4 flex items-center gap-3"><CheckCircle2 className="size-6 text-emerald-500" /><b>{t('این پیشنهاد پذیرفته شده است.')}</b></Card>
       ) : (
         <div className="mt-4 grid gap-3">
-          <label className="grid gap-1.5 text-sm font-semibold">قیمت شما (€)
-            <Input inputMode="numeric" value={price} onChange={e => setPrice(e.target.value)} placeholder="مثلاً ۱۸۰" className="h-12 rounded-2xl" />
+          <label className="grid gap-1.5 text-sm font-semibold">{t('قیمت شما (€)')}
+            <Input inputMode="numeric" value={price} onChange={e => setPrice(e.target.value)} placeholder={t('مثلاً ۱۸۰')} className="h-12 rounded-2xl" />
           </label>
-          <label className="grid gap-1.5 text-sm font-semibold">پیام به مشتری
-            <Textarea value={note} onChange={e => setNote(e.target.value)} placeholder="خودتان را در یک جمله معرفی کنید." className="rounded-2xl" />
+          <label className="grid gap-1.5 text-sm font-semibold">{t('پیام به مشتری')}
+            <Textarea value={note} onChange={e => setNote(e.target.value)} placeholder={t('خودتان را در یک جمله معرفی کنید.')} className="rounded-2xl" />
           </label>
           {err && <motion.p initial={{ x: -6 }} animate={{ x: [6, -4, 0] }} className="text-sm text-destructive">{err}</motion.p>}
-          <Button onClick={submit} className="h-14 rounded-full text-base font-bold">{existing ? `به‌روزرسانی پیشنهاد (${eur(existing.price)})` : 'ارسال پیشنهاد محرمانه'}</Button>
+          <Button onClick={submit} className="h-14 rounded-full text-base font-bold">{existing ? `${t('به‌روزرسانی پیشنهاد')} (${eur(existing.price)})` : t('ارسال پیشنهاد محرمانه')}</Button>
           {existing?.status === 'pending' && (
             <div className="grid grid-cols-2 gap-2">
-              <Button variant="outline" onClick={accept} className="h-12 rounded-full">شبیه‌سازی پذیرش</Button>
-              <Button variant="outline" onClick={withdraw} className="h-12 rounded-full text-destructive">پس گرفتن</Button>
+              <Button variant="outline" onClick={accept} className="h-12 rounded-full">{t('شبیه‌سازی پذیرش')}</Button>
+              <Button variant="outline" onClick={withdraw} className="h-12 rounded-full text-destructive">{t('پس گرفتن')}</Button>
             </div>
           )}
         </div>

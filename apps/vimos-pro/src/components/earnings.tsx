@@ -13,7 +13,7 @@ const TREND = { week: 12, month: 18, year: 24 };
 export function EarningsCard() {
   const t = useT();
   const [r, setR] = useState<keyof typeof EARN>('week');
-  const data = EARN[r].map(d => ({ ...d, x: fa(d.x) }));
+  const data = EARN[r].map(d => ({ ...d, x: r === 'week' ? t(d.x) : fa(d.x) }));
   const total = EARN[r].reduce((a, b) => a + b.v, 0);
   return (
     <div className="hero-grad relative overflow-hidden rounded-[28px] p-5 text-white shadow-xl">
