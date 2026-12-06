@@ -58,7 +58,7 @@ export function TopBar({ title, back, action }: { title: string; back?: boolean;
           <ChevronRight className="size-5 ltr:rotate-180" />
         </button>
       )}
-      <h1 className={cn('flex-1 font-bold', back ? 'text-base' : 'text-2xl tracking-tight')}>{title}</h1>
+      <h1 className={cn('flex-1 font-bold', back ? 'text-base' : 'text-2xl tracking-tight')}>{t(title)}</h1>
       {action}
     </header>
   );
@@ -76,7 +76,7 @@ export function GlassIcon({ icon, tone = 'green', size = 'md', className }: { ic
   return (
     <span className={cn('relative isolate inline-grid shrink-0 place-items-center', box, className)}>
       <span className={cn('absolute -end-0.5 -top-0.5 size-[58%] rounded-[38%] opacity-90', blob)} />
-      <span className={cn('absolute bottom-0 start-0 grid size-[86%] place-items-center rounded-[34%] border border-white/60 bg-white/45 shadow-[inset_0_1px_0_rgb(255_255_255/0.8),0_6px_16px_-6px_rgb(0_0_0/0.25)] backdrop-blur-md [&_svg]:size-[46%] [&_svg]:stroke-[2.2]', ink)}>
+      <span className={cn('absolute bottom-0 start-0 grid size-[86%] place-items-center rounded-[34%] border border-white/60 bg-white/45 dark:border-white/15 dark:bg-white/10 shadow-[inset_0_1px_0_rgb(255_255_255/0.8),0_6px_16px_-6px_rgb(0_0_0/0.25)] backdrop-blur-md [&_svg]:size-[46%] [&_svg]:stroke-[2.2]', ink)}>
         {icon}
       </span>
     </span>

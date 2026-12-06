@@ -27,7 +27,7 @@ export function EarningsCard() {
       </div>
       <div className="relative mt-4 grid grid-cols-3 rounded-full bg-white/10 p-1 text-sm">
         {R.map(([k, l]) => (
-          <button key={k} onClick={() => setR(k)} className={cn('relative h-8 rounded-full font-semibold', r === k ? 'text-[hsl(230_50%_14%)]' : 'text-white/80')}>
+          <button key={k} onClick={() => setR(k)} className={cn('relative h-8 rounded-full font-semibold', r === k ? 'text-[hsl(165_60%_10%)]' : 'text-white/80')}>
             {r === k && <motion.span layoutId="range" className="absolute inset-0 rounded-full bg-white" transition={{ type: 'spring', stiffness: 400, damping: 32 }} />}
             <span className="relative">{t(l)}</span>
           </button>
@@ -38,7 +38,7 @@ export function EarningsCard() {
           <BarChart data={data}>
             <XAxis dataKey="x" tick={{ fill: 'rgba(255,255,255,.6)', fontSize: 11 }} axisLine={false} tickLine={false} interval={0} />
             <Tooltip cursor={{ fill: 'rgba(255,255,255,.08)' }} formatter={(v: number) => eur(v)} contentStyle={{ borderRadius: 12, border: 'none', color: '#111' }} />
-            <Bar key={r} dataKey="v" radius={[6, 6, 6, 6]} fill="hsl(40 100% 64%)" animationDuration={900} />
+            <Bar key={r} dataKey="v" radius={[6, 6, 6, 6]} fill="hsl(21 100% 58%)" animationDuration={900} />
           </BarChart>
         </ResponsiveContainer>
       </div>

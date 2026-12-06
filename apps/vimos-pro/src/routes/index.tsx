@@ -29,7 +29,7 @@ function Welcome() {
   }, [paused]);
 
   return (
-    <div className="relative mx-auto flex min-h-dvh max-w-md flex-col overflow-hidden bg-[hsl(230_50%_8%)] text-white">
+    <div className="relative mx-auto flex min-h-dvh max-w-md flex-col overflow-hidden bg-[hsl(165_60%_6%)] text-white">
       <AnimatePresence mode="sync">
         <motion.div
           key={i}
@@ -42,7 +42,7 @@ function Welcome() {
           <SlideImage i={i} />
         </motion.div>
       </AnimatePresence>
-      <div className="absolute inset-0 bg-gradient-to-t from-[hsl(230_50%_8%)] via-[hsl(230_50%_8%/0.55)] to-[hsl(230_50%_8%/0.2)]" />
+      <div className="absolute inset-0 bg-gradient-to-t from-[hsl(165_60%_6%)] via-[hsl(165_60%_6%/0.55)] to-[hsl(165_60%_6%/0.2)]" />
 
       <div className="relative flex items-center justify-between px-6 pt-[max(env(safe-area-inset-top),24px)]">
         <div className="flex items-center gap-2">

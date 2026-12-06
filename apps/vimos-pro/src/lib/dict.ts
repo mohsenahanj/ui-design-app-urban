@@ -116,4 +116,8 @@ export const D2: [string, string, string][] = [
   ['نام کوتاه است', 'Name too short', 'Prénom trop court'], ['نام خانوادگی کوتاه است', 'Last name too short', 'Nom trop court'], ['ایمیل معتبر نیست', 'Invalid email', 'E-mail invalide'], ['شماره معتبر نیست', 'Invalid phone', 'Numéro invalide'],
   ['شنبه، ساعت ۱۰', 'Saturday, 10 am', 'Samedi, 10 h'],
   ['نقشه', 'Map', 'Carte'], ['مسیریابی در Google Maps', 'Open in Google Maps', 'Ouvrir dans Google Maps'],
+  ['شروع مجدد', 'Restart', 'Recommencer'], ['دیدن نتیجه', 'See result', 'Voir le résultat'], ['سؤال بعدی', 'Next question', 'Question suivante'], ['ثبت پاسخ', 'Submit answer', 'Valider'],
+  ['اعلان‌ها', 'Notifications', 'Notifications'], ['درخواست تازه', 'New request', 'Nouvelle demande'], ['ابزارها', 'Tools', 'Outils'], ['آکادمی', 'Academy', 'Académie'],
+  ['تاریخچهٔ گفتگوها', 'Chat history', 'Historique'], ['هنوز گفتگوی قبلی ندارید.', 'No previous chats yet.', 'Aucune conversation précédente.'], ['پیام', 'messages', 'messages'],
+  ['تماس صوتی', 'Voice call', 'Appel vocal'], ['در حال برقراری تماس…', 'Calling…', 'Appel en cours…'], ['بی‌صدا', 'Mute', 'Muet'], ['بلندگو', 'Speaker', 'Haut-parleur'],
 ];
