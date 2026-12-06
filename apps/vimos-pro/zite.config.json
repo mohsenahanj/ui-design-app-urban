@@ -1,6 +1,6 @@
 {
   "id": "qmvrx8soqm",
-  "accessMode": "external",
+  "accessMode": "internal",
   "pwaSettings": {
     "enabled": true
   }
