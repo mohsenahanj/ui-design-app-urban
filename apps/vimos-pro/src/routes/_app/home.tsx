@@ -1,12 +1,12 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { motion } from 'framer-motion';
-import { Bell, CalendarCheck, ChevronLeft, GraduationCap, LifeBuoy, MapPin, Megaphone, ShieldCheck, Tags, Wallet } from 'lucide-react';
+import { CalendarCheck, ChevronLeft, GraduationCap, LifeBuoy, MapPin, Megaphone, ShieldCheck, Tags, Wallet } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { Switch } from '@project/components/ui/switch';
-import { Card, Item, Page, Progress, RowLink, Stagger } from '../../components/ui-kit';
+import { Card, GlassIcon, Item, Page, Progress, RowLink, Stagger } from '../../components/ui-kit';
 import { EarningsCard } from '../../components/earnings';
-import { TodayBrief } from '../../components/today-brief';
+import { NotificationsButton } from '../../components/notifications';
 import { eur, fa, MODULES, OPPS, useStore, verifyPct } from '../../lib/store';
 import { APPTS, DAYS } from '../../lib/schedule';
 import { useT } from '../../lib/i18n';
@@ -15,9 +15,9 @@ import { cn } from '@project/components/lib/utils';
 export const Route = createFileRoute('/_app/home')({ head: () => ({ meta: [{ title: 'Vimos Pro' }] }), component: HomePage });
 
 const TOOLS = [
-  { to: '/services', label: 'خدمات و قیمت', icon: Tags },
-  { to: '/promote', label: 'تبلیغات', icon: Megaphone },
-  { to: '/support', label: 'پشتیبانی', icon: LifeBuoy },
+  { to: '/services', label: 'خدمات و قیمت', icon: Tags, tone: 'green' },
+  { to: '/promote', label: 'تبلیغات', icon: Megaphone, tone: 'orange' },
+  { to: '/support', label: 'پشتیبانی', icon: LifeBuoy, tone: 'lime' },
 ] as const;
 
 function HomePage() {
@@ -32,20 +32,16 @@ function HomePage() {
           <p className="text-sm text-muted-foreground">{t('سلام 👋')}</p>
           <h1 className="text-2xl font-extrabold">{t(s.firstName)} {t(s.lastName)}</h1>
         </div>
-        <button onClick={() => toast(t('اعلان تازه‌ای ندارید'))} aria-label="notifications" className="relative grid size-11 place-items-center rounded-full border bg-card">
-          <Bell className="size-5" />
-          <span className="absolute right-3 top-2.5 size-2 rounded-full bg-secondary" />
-        </button>
+        <NotificationsButton />
       </header>
 
-      <Stagger className="grid gap-4">
-        <Item><TodayBrief /></Item>
-        <Item><EarningsCard /></Item>
+      <Stagger className="grid gap-4 lg:grid-cols-2 lg:items-start">
+        <Item className="lg:row-span-2"><EarningsCard /></Item>
 
         <Item>
           <Link to="/wallet">
             <Card className="flex items-center gap-3 transition active:scale-[0.98]">
-              <span className="grid size-11 place-items-center rounded-2xl bg-secondary/20 text-secondary-foreground"><Wallet className="size-5" /></span>
+              <GlassIcon icon={<Wallet />} tone="orange" />
               <div className="flex-1"><p className="text-xs text-muted-foreground">{t('موجودی قابل برداشت')}</p><b className="num text-xl">{eur(s.balance)}</b></div>
               <span className="rounded-full bg-primary px-4 py-2 text-sm font-bold text-primary-foreground">{t('کیف پول')}</span>
             </Card>
@@ -70,7 +66,7 @@ function HomePage() {
           <div className="grid grid-cols-3 gap-2">
             {TOOLS.map(x => (
               <Link key={x.to} to={x.to} className="grid justify-items-center gap-1.5 rounded-3xl border bg-card p-3 text-center text-[11px] font-semibold shadow-sm transition active:scale-95">
-                <span className="grid size-10 place-items-center rounded-2xl bg-accent text-accent-foreground"><x.icon className="size-5" /></span>
+                <GlassIcon icon={<x.icon />} tone={x.tone} />
                 {t(x.label)}
               </Link>
             ))}
@@ -100,9 +96,9 @@ function HomePage() {
           </Link>
         </Item>
 
-        <Item><WeekCard /></Item>
+        <Item className="lg:col-span-2"><WeekCard /></Item>
 
-        <Item className="flex items-center justify-between pt-2">
+        <Item className="flex items-center justify-between pt-2 lg:col-span-2">
           <h2 className="text-lg font-bold">{t('درخواست‌های تازه')}</h2>
           <Link to="/requests" className="text-sm font-semibold text-primary">{t('دیدن همه')}</Link>
         </Item>

@@ -26,29 +26,29 @@
     --shadow-xs: var(--shadow-x) var(--shadow-y) var(--shadow-blur) var(--shadow-spread) rgb(var(--shadow-rgb) / calc(var(--shadow-opacity) * 0.5));
     --shadow-2xl: var(--shadow-x) var(--shadow-y) var(--shadow-blur) var(--shadow-spread) rgb(var(--shadow-rgb) / calc(var(--shadow-opacity) * 2.5));
 
-    --background: 228 45% 97%;
-    --foreground: 230 47% 12%;
-    --muted: 228 35% 93%;
-    --muted-foreground: 228 18% 42%;
+    --background: 60 18% 96%;
+    --foreground: 160 40% 9%;
+    --muted: 120 12% 91%;
+    --muted-foreground: 150 8% 40%;
     --popover: 0 0% 100%;
-    --popover-foreground: 230 47% 12%;
-    --border: 228 30% 88%;
-    --input: 228 30% 88%;
+    --popover-foreground: 160 40% 9%;
+    --border: 100 10% 87%;
+    --input: 100 10% 87%;
     --card: 0 0% 100%;
-    --card-foreground: 230 47% 12%;
-    --primary: 232 58% 48%;
+    --card-foreground: 160 40% 9%;
+    --primary: 158 72% 21%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 40 100% 64%;
-    --secondary-foreground: 230 47% 10%;
-    --accent: 40 100% 94%;
-    --accent-foreground: 35 80% 28%;
+    --secondary: 21 100% 56%;
+    --secondary-foreground: 0 0% 100%;
+    --accent: 140 38% 92%;
+    --accent-foreground: 158 70% 20%;
     --destructive: 0 72% 50%;
     --destructive-foreground: 0 0% 100%;
-    --ring: 232 58% 48%;
+    --ring: 158 72% 21%;
     --radius: 1.25rem;
-    --chart-1: 232 58% 48%;
-    --chart-2: 40 100% 60%;
-    --chart-3: 160 60% 42%;
+    --chart-1: 158 72% 24%;
+    --chart-2: 21 100% 56%;
+    --chart-3: 84 70% 48%;
     --chart-4: 280 50% 60%;
     --chart-5: 10 80% 60%;
     --font-sans: 'Vazirmatn', 'Bricolage Grotesque', system-ui, sans-serif;
@@ -87,7 +87,8 @@
 
 @layer utilities {
   .glass { background: hsl(var(--card) / 0.7); backdrop-filter: blur(20px) saturate(180%); -webkit-backdrop-filter: blur(20px) saturate(180%); }
-  .hero-grad { background: radial-gradient(90% 80% at 90% 0%, hsl(40 100% 64% / 0.45), transparent 60%), linear-gradient(150deg, hsl(232 58% 48%), hsl(230 50% 14%)); }
+  .hero-grad { background: radial-gradient(90% 80% at 90% 0%, hsl(21 100% 56% / 0.55), transparent 60%), radial-gradient(60% 60% at 0% 100%, hsl(84 80% 55% / 0.25), transparent 70%), linear-gradient(150deg, hsl(158 72% 22%), hsl(165 60% 8%)); }
+  .nav-dark { background: linear-gradient(160deg, hsl(160 55% 10% / 0.92), hsl(165 60% 6% / 0.95)); backdrop-filter: blur(20px) saturate(160%); -webkit-backdrop-filter: blur(20px) saturate(160%); }
   .no-scrollbar::-webkit-scrollbar { display: none; }
   .no-scrollbar { scrollbar-width: none; }
 }

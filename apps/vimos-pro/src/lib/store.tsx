@@ -64,6 +64,7 @@ export const MODULES: Module[] = [
 export type Deal = { oldPrice: number; newPrice: number; active: boolean };
 export type Service = { id: string; name: string; cat: string; sub?: string; unit: 'hour' | 'job' | 'm2'; price: number; active: boolean; desc?: string; photos?: string[]; deal?: Deal };
 export type Bank = { id: string; holder: string; iban: string; bank: string; status: 'pending' | 'verified' };
+export type AiSession = { id: string; title: string; date: string; msgs: AiMsg[] };
 export type AiMsg = { me: boolean; text: string; acts?: { to: string; label: string }[]; stats?: [string, string][]; next?: string[] };
 
 // Category → subcategories (Persian keys are translated by t())
@@ -92,6 +93,8 @@ type State = {
   banks: Bank[];
   seen: string[];
   chat: AiMsg[];
+  history: AiSession[];
+  readNotes: boolean;
   prep: Record<string, boolean[]>;
   pwdChanged?: string;
   available: boolean;
@@ -120,6 +123,8 @@ const initial: State = {
   banks: [],
   seen: ['o3'],
   chat: [],
+  history: [],
+  readNotes: false,
   prep: {},
   promos: [],
   quiz: {},

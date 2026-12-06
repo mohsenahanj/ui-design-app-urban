@@ -65,21 +65,21 @@ function Lesson() {
   return (
     <Page>
       <TopBar title={m.t} back />
-      <Stagger className="grid gap-4">
-        <Item>
+      <Stagger className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+        <Item className="min-w-0">
           <p className="mb-2 text-sm font-semibold text-muted-foreground">{t('ویدیو')}</p>
-          <video src={m.video} poster={m.img} controls playsInline className="aspect-video w-full rounded-3xl bg-black shadow-lg" />
+          <video src={m.video} poster={m.img} controls playsInline className="aspect-video w-full max-w-full rounded-3xl object-cover bg-black shadow-lg" />
         </Item>
-        <Item><Card><p className="leading-7">{t(m.body)}</p></Card></Item>
-        <Item>
+        <Item className="min-w-0"><Card><p className="leading-7 break-words">{t(m.body)}</p></Card></Item>
+        <Item className="min-w-0">
           <p className="mb-2 text-sm font-semibold text-muted-foreground">{t('گالری')}</p>
-          <div className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5">
+          <div className="no-scrollbar -mx-5 flex snap-x gap-2 overflow-x-auto px-5 lg:mx-0 lg:px-0">
             {MODULES.map(x => (
-              <motion.img key={x.id} whileTap={{ scale: 0.96 }} src={x.img} alt="" className="h-28 w-44 shrink-0 rounded-2xl object-cover" />
+              <motion.img key={x.id} whileTap={{ scale: 0.96 }} src={x.img} alt="" className="h-28 w-44 shrink-0 snap-start rounded-2xl object-cover" />
             ))}
           </div>
         </Item>
-        <Item><Quiz key={m.id} id={m.id} /></Item>
+        <Item className="min-w-0 lg:col-start-2 lg:row-start-1 lg:row-span-3"><Quiz key={m.id} id={m.id} /></Item>
       </Stagger>
     </Page>
   );

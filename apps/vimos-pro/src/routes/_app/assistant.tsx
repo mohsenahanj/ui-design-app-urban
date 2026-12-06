@@ -1,10 +1,10 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowUp, CalendarDays, Lightbulb, Megaphone, RotateCcw, ShieldCheck, Sparkles, Tags, Wallet, type LucideIcon } from 'lucide-react';
+import { ArrowUp, CalendarDays, Lightbulb, Megaphone, History, MessageSquare, RotateCcw, ShieldCheck, Trash2, Sparkles, Tags, Wallet, type LucideIcon } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Page, TopBar } from '../../components/ui-kit';
-import { TodayBrief } from '../../components/today-brief';
-import { eur, fa, MODULES, OPPS, useStore, verifyPct, type AiMsg } from '../../lib/store';
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@project/components/ui/sheet';
+import { eur, fa, MODULES, OPPS, useStore, verifyPct, type AiMsg, type AiSession } from '../../lib/store';
 import { APPTS, EARN } from '../../lib/schedule';
 import { useL, useT } from '../../lib/i18n';
 
@@ -94,6 +94,10 @@ function Assistant() {
   const [typing, setTyping] = useState(false);
   const [fresh, setFresh] = useState(-1);
   const [q, setQ] = useState('');
+  const [histOpen, setHistOpen] = useState(false);
+  const archive = (x: S): AiSession[] => x.chat.length ? [{ id: String(Date.now()), title: x.chat.find(m => m.me)?.text ?? '…', date: new Date().toLocaleDateString(x.lang === 'fa' ? 'fa-IR' : x.lang), msgs: x.chat }, ...x.history].slice(0, 30) : x.history;
+  const newChat = () => { set(x => ({ ...x, history: archive(x), chat: [] })); setFresh(-1); };
+  const openSession = (h: AiSession) => { set(x => ({ ...x, history: archive({ ...x, history: x.history.filter(y => y.id !== h.id) }), chat: h.msgs })); setFresh(-1); setHistOpen(false); };
   const end = useRef<HTMLDivElement>(null);
   const msgs = s.chat;
   useEffect(() => { end.current?.scrollIntoView({ behavior: 'smooth' }); }, [msgs.length, typing]);
@@ -109,8 +113,28 @@ function Assistant() {
   };
   return (
     <Page className="flex min-h-dvh flex-col">
-      <TopBar title="دستیار هوشمند" back action={msgs.length ? <button onClick={() => set(x => ({ ...x, chat: [] }))} className="flex items-center gap-1 rounded-full border bg-card px-3 py-1.5 text-xs font-semibold"><RotateCcw className="size-3.5" />{t('گفتگوی تازه')}</button> : undefined} />
-      <TodayBrief />
+      <TopBar title="دستیار هوشمند" back action={
+        <div className="flex gap-1.5">
+          <button onClick={() => setHistOpen(true)} aria-label="history" className="relative grid size-10 place-items-center rounded-full border bg-card"><History className="size-4" />{!!s.history.length && <span className="absolute -end-0.5 -top-0.5 grid size-4 place-items-center rounded-full bg-secondary text-[9px] font-bold text-white">{s.history.length}</span>}</button>
+          {!!msgs.length && <button onClick={newChat} className="flex items-center gap-1 rounded-full border bg-card px-3 text-xs font-semibold"><RotateCcw className="size-3.5" />{t('گفتگوی تازه')}</button>}
+        </div>} />
+      <Sheet open={histOpen} onOpenChange={setHistOpen}>
+        <SheetContent side="bottom" className="mx-auto max-h-[80dvh] max-w-lg overflow-y-auto rounded-t-[28px]">
+          <SheetHeader><SheetTitle>{t('تاریخچهٔ گفتگوها')}</SheetTitle></SheetHeader>
+          <div className="mt-4 grid gap-2">
+            {s.history.map(h => (
+              <div key={h.id} className="flex items-center gap-2 rounded-2xl border bg-card p-2">
+                <button onClick={() => openSession(h)} className="flex min-w-0 flex-1 items-center gap-3 text-start">
+                  <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-accent text-accent-foreground"><MessageSquare className="size-4" /></span>
+                  <span className="min-w-0"><b className="block truncate text-sm">{h.title}</b><span className="text-xs text-muted-foreground">{h.date} · {fa(h.msgs.length)} {t('پیام')}</span></span>
+                </button>
+                <button aria-label="delete" onClick={() => set(x => ({ ...x, history: x.history.filter(y => y.id !== h.id) }))} className="grid size-9 place-items-center rounded-full text-muted-foreground hover:bg-destructive/10 hover:text-destructive"><Trash2 className="size-4" /></button>
+              </div>
+            ))}
+            {!s.history.length && <p className="py-8 text-center text-sm text-muted-foreground">{t('هنوز گفتگوی قبلی ندارید.')}</p>}
+          </div>
+        </SheetContent>
+      </Sheet>
       {!msgs.length && (
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mt-4 grid gap-4">
           <div className="hero-grad relative overflow-hidden rounded-[28px] p-5 text-white">
@@ -142,7 +166,7 @@ function Assistant() {
         </AnimatePresence>
         <div ref={end} />
       </div>
-      <form onSubmit={e => { e.preventDefault(); ask(q); }} className="sticky bottom-24 mt-3 flex items-center gap-2 rounded-full border bg-card p-1.5 shadow-lg">
+      <form onSubmit={e => { e.preventDefault(); ask(q); }} className="sticky bottom-24 mt-3 lg:bottom-6 flex items-center gap-2 rounded-full border bg-card p-1.5 shadow-lg">
         <input value={q} onChange={e => setQ(e.target.value)} placeholder={t('سؤالتان را بپرسید…')} aria-label="question" className="h-11 flex-1 bg-transparent px-4 outline-none" />
         <button aria-label="send" disabled={!q.trim()} className="grid size-11 place-items-center rounded-full bg-primary text-primary-foreground disabled:opacity-40"><ArrowUp className="size-5 rtl:rotate-0" /></button>
       </form>

@@ -1,6 +1,6 @@
 import { createFileRoute, Link, Outlet, useRouterState } from '@tanstack/react-router';
 import { motion } from 'framer-motion';
-import { Briefcase, Home, MessageCircle, Sparkles, User } from 'lucide-react';
+import { Briefcase, GraduationCap, Home, LifeBuoy, Megaphone, MessageCircle, Sparkles, Tags, User, Wallet } from 'lucide-react';
 import { StoreProvider } from '../lib/store';
 import { useT } from '../lib/i18n';
 import { cn } from '@project/components/lib/utils';
@@ -14,39 +14,86 @@ const TABS = [
   { to: '/messages', label: 'پیام‌ها', icon: MessageCircle },
   { to: '/profile', label: 'پروفایل', icon: User },
 ] as const;
+const MORE = [
+  { to: '/wallet', label: 'کیف پول', icon: Wallet },
+  { to: '/services', label: 'خدمات و قیمت', icon: Tags },
+  { to: '/promote', label: 'تبلیغات', icon: Megaphone },
+  { to: '/academy', label: 'آکادمی', icon: GraduationCap },
+  { to: '/support', label: 'پشتیبانی', icon: LifeBuoy },
+] as const;
+
+const isOn = (path: string, to: string) => path === to || path.startsWith(to + '/');
 
 function AppLayout() {
   return <StoreProvider><Shell /></StoreProvider>;
 }
 
 function Shell() {
-  const tr = useT();
   const path = useRouterState({ select: s => s.location.pathname });
-  const active = TABS.findIndex(t => t && (path === t.to || path.startsWith(t.to + '/')));
   return (
     <>
-      <div className="min-h-dvh bg-[radial-gradient(70%_40%_at_100%_0%,hsl(var(--secondary)/0.18),transparent),radial-gradient(60%_40%_at_0%_10%,hsl(var(--primary)/0.12),transparent)]">
+      <div className="min-h-dvh bg-[radial-gradient(60%_35%_at_100%_0%,hsl(var(--secondary)/0.12),transparent),radial-gradient(60%_40%_at_0%_10%,hsl(var(--primary)/0.10),transparent)] lg:ps-72">
         <Outlet />
       </div>
-      <nav className="glass fixed inset-x-0 bottom-3 z-30 mx-auto grid h-16 w-[min(420px,calc(100%-24px))] grid-cols-5 items-center rounded-full border shadow-xl">
-        {TABS.map((t, i) =>
-          t ? (
-            <Link key={t.to} to={t.to} className="relative grid h-full place-items-center content-center gap-0.5 text-[11px]">
-              {active === i && (
-                <motion.span layoutId="tab" className="absolute inset-1.5 rounded-full bg-primary/10" transition={{ type: 'spring', stiffness: 400, damping: 32 }} />
-              )}
-              <t.icon className={cn('relative size-5', active === i ? 'text-primary' : 'text-muted-foreground')} />
-              <span className={cn('relative', active === i ? 'font-bold text-primary' : 'text-muted-foreground')}>{tr(t.label)}</span>
-            </Link>
-          ) : (
-            <Link key="c" to="/assistant" aria-label="دستیار" className="mx-auto -mt-7 grid size-14 place-items-center rounded-full bg-secondary text-secondary-foreground shadow-[0_8px_24px_hsl(var(--secondary)/0.6)] ring-4 ring-background transition active:scale-90">
-              <motion.span animate={{ scale: [1, 1.15, 1] }} transition={{ duration: 2.4, repeat: Infinity }}>
-                <Sparkles className="size-6" />
-              </motion.span>
-            </Link>
-          ),
-        )}
-      </nav>
+      <Sidebar path={path} />
+      <BottomBar path={path} />
     </>
+  );
+}
+
+function BottomBar({ path }: { path: string }) {
+  const tr = useT();
+  const active = TABS.findIndex(t => t && isOn(path, t.to));
+  return (
+    <nav className="nav-dark fixed inset-x-0 bottom-3 z-30 mx-auto grid h-[68px] w-[min(420px,calc(100%-24px))] grid-cols-5 items-center rounded-[26px] border border-white/10 shadow-[0_20px_50px_-12px_hsl(160_60%_6%/0.6)] lg:hidden">
+      {TABS.map((t, i) =>
+        t ? (
+          <Link key={t.to} to={t.to} className="relative grid h-full place-items-center content-center gap-1 text-[10.5px]">
+            <motion.span animate={{ y: active === i ? -1 : 0 }} className={cn('relative grid size-9 place-items-center rounded-2xl transition-colors', active === i ? 'bg-white/10 text-white' : 'text-white/45')}>
+              <t.icon className="size-[21px]" strokeWidth={active === i ? 2.3 : 1.8} />
+            </motion.span>
+            <span className={cn('relative', active === i ? 'font-bold text-white' : 'text-white/45')}>{tr(t.label)}</span>
+            {active === i && <motion.span layoutId="tabdot" className="absolute bottom-1 h-1 w-4 rounded-full bg-secondary" transition={{ type: 'spring', stiffness: 500, damping: 34 }} />}
+          </Link>
+        ) : (
+          <Link key="c" to="/assistant" aria-label="دستیار" className="mx-auto -mt-8 grid size-[58px] place-items-center rounded-[20px] bg-gradient-to-br from-[hsl(28_100%_62%)] to-[hsl(14_95%_50%)] text-white shadow-[0_10px_28px_-4px_hsl(var(--secondary)/0.7),inset_0_1px_0_rgb(255_255_255/0.4)] ring-[5px] ring-background transition active:scale-90 rotate-45">
+            <motion.span className="-rotate-45" animate={{ scale: [1, 1.12, 1] }} transition={{ duration: 2.4, repeat: Infinity }}>
+              <Sparkles className="size-6" />
+            </motion.span>
+          </Link>
+        ),
+      )}
+    </nav>
+  );
+}
+
+function Sidebar({ path }: { path: string }) {
+  const tr = useT();
+  const Row = ({ to, label, icon: Icon }: { to: string; label: string; icon: typeof Home }) => {
+    const on = isOn(path, to);
+    return (
+      <Link to={to} className={cn('relative flex items-center gap-3 rounded-2xl px-3 py-2.5 text-sm transition', on ? 'text-white' : 'text-white/55 hover:bg-white/5 hover:text-white')}>
+        {on && <motion.span layoutId="side" className="absolute inset-0 rounded-2xl bg-white/10" transition={{ type: 'spring', stiffness: 450, damping: 36 }} />}
+        {on && <motion.span layoutId="sidebar-dot" className="absolute -start-3 h-6 w-1 rounded-e-full bg-secondary" />}
+        <Icon className="relative size-[18px]" strokeWidth={on ? 2.3 : 1.8} />
+        <span className={cn('relative', on && 'font-bold')}>{tr(label)}</span>
+      </Link>
+    );
+  };
+  return (
+    <aside className="nav-dark fixed inset-y-3 start-3 z-30 hidden w-[264px] flex-col rounded-[28px] border border-white/10 p-5 text-white lg:flex">
+      <div className="mb-8 flex items-center gap-2.5 px-1">
+        <span className="grid size-9 place-items-center rounded-xl bg-secondary font-black">V</span>
+        <b className="num text-lg tracking-tight">Vimos <span className="text-secondary">Pro</span></b>
+      </div>
+      <nav className="grid gap-1">{TABS.filter(Boolean).map(t => <Row key={t!.to} {...t!} />)}</nav>
+      <p className="mb-2 mt-6 px-3 text-[11px] font-semibold uppercase tracking-wider text-white/35">{tr('ابزارها')}</p>
+      <nav className="grid gap-1">{MORE.map(t => <Row key={t.to} {...t} />)}</nav>
+      <Link to="/assistant" className="mt-auto overflow-hidden rounded-3xl bg-gradient-to-br from-[hsl(28_100%_60%)] to-[hsl(14_95%_48%)] p-4 shadow-lg transition hover:brightness-110">
+        <Sparkles className="size-6" />
+        <b className="mt-2 block">{tr('دستیار هوشمند')}</b>
+        <span className="text-xs text-white/80">{tr('سؤالتان را بپرسید…')}</span>
+      </Link>
+    </aside>
   );
 }

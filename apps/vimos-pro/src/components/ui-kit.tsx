@@ -13,7 +13,7 @@ export function Page({ children, className }: { children: ReactNode; className?:
       initial={{ opacity: 0, y: 14 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.45, ease }}
-      className={cn('mx-auto w-full max-w-md px-5 pb-32', className)}
+      className={cn('mx-auto w-full min-w-0 max-w-md px-5 pb-32 lg:max-w-4xl lg:px-10 lg:pb-12', className)}
     >
       {children}
     </motion.main>
@@ -48,7 +48,7 @@ export function TopBar({ title, back, action }: { title: string; back?: boolean;
   const router = useRouter();
   const t = useT();
   return (
-    <header className="glass sticky top-0 z-20 -mx-5 mb-4 flex items-center gap-3 px-5 pb-3 pt-[max(env(safe-area-inset-top),20px)]">
+    <header className="glass sticky top-0 z-20 -mx-5 mb-4 flex items-center gap-3 px-5 pb-3 lg:-mx-10 lg:px-10 pt-[max(env(safe-area-inset-top),20px)]">
       {back && (
         <button
           onClick={() => router.history.back()}
@@ -68,12 +68,23 @@ export function Card({ children, className }: { children: ReactNode; className?:
   return <div className={cn('rounded-3xl border bg-card p-4 shadow-sm', className)}>{children}</div>;
 }
 
-export function IconTile({ icon, className }: { icon: ReactNode; className?: string }) {
+// Frosted-glass duotone icon: a solid colour blob peeks out behind a blurred glass tile.
+export function GlassIcon({ icon, tone = 'green', size = 'md', className }: { icon: ReactNode; tone?: 'green' | 'orange' | 'lime'; size?: 'sm' | 'md' | 'lg'; className?: string }) {
+  const blob = { green: 'bg-primary', orange: 'bg-secondary', lime: 'bg-[hsl(84_75%_48%)]' }[tone];
+  const ink = { green: 'text-primary', orange: 'text-[hsl(21_90%_42%)]', lime: 'text-[hsl(100_60%_25%)]' }[tone];
+  const box = { sm: 'size-9', md: 'size-11', lg: 'size-14' }[size];
   return (
-    <span className={cn('grid size-11 shrink-0 place-items-center rounded-2xl bg-accent text-accent-foreground', className)}>
-      {icon}
+    <span className={cn('relative isolate inline-grid shrink-0 place-items-center', box, className)}>
+      <span className={cn('absolute -end-0.5 -top-0.5 size-[58%] rounded-[38%] opacity-90', blob)} />
+      <span className={cn('absolute bottom-0 start-0 grid size-[86%] place-items-center rounded-[34%] border border-white/60 bg-white/45 shadow-[inset_0_1px_0_rgb(255_255_255/0.8),0_6px_16px_-6px_rgb(0_0_0/0.25)] backdrop-blur-md [&_svg]:size-[46%] [&_svg]:stroke-[2.2]', ink)}>
+        {icon}
+      </span>
     </span>
   );
+}
+
+export function IconTile({ icon, className }: { icon: ReactNode; className?: string }) {
+  return <GlassIcon icon={icon} className={className} />;
 }
 
 export function RowLink({ to, params, icon, title, sub, end }: {

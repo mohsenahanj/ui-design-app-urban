@@ -21,8 +21,8 @@ export function TodayBrief() {
         const toggle = (i: number) => set(x => ({ ...x, prep: { ...x.prep, [a.id]: items.map((_, j) => (j === i ? !checks[j] : checks[j])) } }));
         return (
           <motion.div key={a.id} initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: ai * 0.1 }} className="overflow-hidden rounded-3xl border border-secondary/50 bg-card shadow-md">
-            <div className="flex items-center gap-2 bg-secondary/20 px-4 py-2.5">
-              <motion.span animate={{ rotate: [0, -15, 15, 0] }} transition={{ duration: 0.8, repeat: Infinity, repeatDelay: 2.5 }}><BellRing className="size-4 text-secondary-foreground" /></motion.span>
+            <div className="flex items-center gap-2 bg-secondary/10 px-4 py-2.5">
+              <motion.span animate={{ rotate: [0, -15, 15, 0] }} transition={{ duration: 0.8, repeat: Infinity, repeatDelay: 2.5 }}><BellRing className="size-4 text-secondary" /></motion.span>
               <b className="flex-1 text-sm">{t('چیزهایی که امروز نباید فراموش کنی')}</b>
               <span className="num text-xs font-bold">{fa(done)}/{fa(items.length)}</span>
             </div>
